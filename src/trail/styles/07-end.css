@@ -1,0 +1,25 @@
+/* Year end: the vote, then the annual report. */
+.vote { flex: 1; width: min(100%, 520px); margin: 22px auto 0; padding: 26px 16px 28px; border-radius: 14px; text-align: center;
+  background: var(--grain) 0 0/160px, radial-gradient(120% 90% at 50% 0, #3A7054, var(--felt) 60%, var(--felt-lo)); box-shadow: inset 0 0 0 1px #0004, inset 0 2px 14px #0007 }
+.vote h2 { font: 900 clamp(34px, 10vw, 46px)/1 var(--f-body); letter-spacing: -.03em; color: var(--paper); text-shadow: 0 2px 0 #0005 }
+.names { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 14px; margin: 28px 6px 0 }
+.names .badge { padding-bottom: 9px; transition: transform .2s var(--bounce), box-shadow .2s } .names .badge > b { font-size: 30px; padding-top: 5px } .names .hello { font-size: 9.5px; padding: 5px 0 4px }
+.names .badge.nobody .hello { background: var(--ink-3) } .names .badge.nobody > b { color: var(--ink-2) }
+.names .badge.on { transform: scale(1.06) rotate(-2deg); box-shadow: 0 0 0 3px var(--red), 0 12px 14px -6px #000c }
+.names .stks { top: calc(100% - 6px) } .names .stk { font-size: 8px }
+.odds { margin-top: 30px; color: #F3ECDAb3; font-size: 13px; letter-spacing: .04em }
+.report { flex: 1; display: grid; place-items: start center; padding: 14px 0 30px }
+.sheet { width: min(100%, 480px); padding: 0 22px 30px; text-align: center }
+.sheet .lh-band { margin: 0 -22px }
+.verdict { width: max-content; margin: 30px auto 0; padding: 6px 16px 3px; border: 4px solid; border-radius: 6px; font: 900 clamp(26px, 8vw, 34px)/1 var(--f-body); letter-spacing: .04em; text-transform: uppercase; transform: rotate(-4deg); mix-blend-mode: multiply; animation: thump .45s .2s var(--bounce) both }
+.sum { display: flex; justify-content: center; align-items: baseline; gap: 10px; margin-top: 18px; font-size: 22px; color: var(--ink-2) }
+.sum .eq { font-size: 40px; color: var(--ink) } .sum .eq::before { content: '= '; font-size: 22px; color: var(--ink-3) } .sum .of { font-size: 16px }
+.say { margin-top: 8px; font: 14px/1.4 var(--f-type); color: var(--ink-2); text-wrap: balance }
+.roll { margin-top: 22px; display: grid; gap: 12px; text-align: left }
+.row { display: grid; grid-template-columns: 104px 46px 1fr; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--rule) }
+.row .badge { transform: none; box-shadow: 0 0 0 1px var(--rule), 0 2px 3px -1px #0005 } .row .badge > b { font-size: 21px } .row .stks { display: none }
+.row .net { font-size: 22px; text-align: right }
+.rolestamp { position: absolute; right: -14px; top: -9px; z-index: 1; padding: 2px 5px 0; border: 2.5px solid; border-radius: 4px; color: var(--red); background: #FBFAF5cc; font: 900 11px/1.1 var(--f-body); letter-spacing: .1em; font-style: normal; transform: rotate(9deg) }
+.rosette { justify-self: start; padding: 4px 9px 3px; border-radius: 99px; background: radial-gradient(circle at 30% 30%, #F4DA7A, var(--gold)); color: #3b2c00; font: 800 10.5px/1.1 var(--f-body); letter-spacing: .03em; box-shadow: 0 0 0 2px #fff8 inset, 0 2px 3px #0005; transform: rotate(-3deg) }
+.exhibit { margin-top: 20px; text-align: left } .exhibit .line { margin-top: 5px; font-size: clamp(17px, 4.8vw, 20px) }
+@media (min-width: 720px) { .co { font-size: 16px } .staff { gap: 12px; max-width: 760px; width: 100%; margin-inline: auto } .stk { font-size: 8px } }

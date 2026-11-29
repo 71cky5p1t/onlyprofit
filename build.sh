@@ -24,6 +24,13 @@ for m in 01-water-cooler 04-q5-overtime 05-hold-music-clean 06-stripe-wipe; do c
   echo '<script>'; sed '/^if (typeof module/d' src/petty/engine/cards.js src/petty/engine/bots.js src/petty/engine/beats.js src/petty/engine/core.js; echo '</script>'
   echo '<script>'; echo '(() => {'; cat src/petty/ui/*.js; echo '})();'; echo '</script>'
 } > dist/petty-cash.html
+# Paper Trail: the back-to-roots demo (shares the word content with the main game)
+{
+  cat src/trail/head.html; echo '<style>'; cat src/trail/styles/*.css; echo '</style>'
+  echo '<div id="app"></div>'
+  echo '<script>'; sed '/^if (typeof module/d' src/engine/lex.js src/engine/content.js src/trail/engine/cards.js src/trail/engine/bots.js src/trail/engine/core.js; echo '</script>'
+  echo '<script>'; echo '(() => {'; cat src/trail/ui/*.js; echo '})();'; echo '</script>'
+} > dist/paper-trail.html
 # location scene gallery (src/scenes)
 node -e '
 const fs = require("fs"), d = "src/scenes/", js = fs.readdirSync(d).filter(f => /^\d.*\.js$/.test(f)).sort().map(f => fs.readFileSync(d + f, "utf8")).join("\n");
@@ -32,4 +39,4 @@ const html = fs.readFileSync(d + "gallery.html", "utf8").replace("/*SCENES_CSS*/
 fs.writeFileSync("dist/scenes.html", html);'
 # the site root serves the game
 cp dist/only-profit.html dist/index.html
-echo "Built dist/only-profit.html, dist/index.html, dist/viewer.html, dist/petty-cash.html, dist/scenes.html and dist/audio"
+echo "Built dist/only-profit.html, dist/index.html, dist/viewer.html, dist/petty-cash.html, dist/paper-trail.html, dist/scenes.html and dist/audio"
