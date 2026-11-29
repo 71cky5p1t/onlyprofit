@@ -10,3 +10,4 @@
 - Rules change only when Joel agrees. Log rule rounds in `sim/fun/CHANGELOG.md` and keep the README rule list current. `sim/playtest/` and `sim/*.py` are historical.
 - Style: two-space indent, single quotes, terse comments, matching the existing code.
 - Location scenes live in `src/scenes/` (kit, times, props by family, backdrops, locations, renderer, mount). `OPS.render(id, { time, seed })` is pure and returns one SVG; tint and lights are computed per hour, idle loops are CSS. Run `node test/scenes.js` after scene changes; `./build.sh` writes the gallery to `dist/scenes.html`.
+- Paper Trail (`src/trail/`) is the back-to-roots demo with its own engine, bots, UI and styles, sharing only the word content. Run `node test/trail.js` after changes and `node sim/trail/run.js` after any tuning change (company should win about 55%).

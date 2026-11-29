@@ -31,6 +31,7 @@ https://profit.licky.com.au serves `dist/` from `main` through a Cloudflare Work
 | `sim/fun/` | Balance and fun harness against the live engine; `CHANGELOG.md` logs each rule round. |
 | `tools/sentences.js` | Lists every Action × Target × Modifier sentence per company with its value (`deal=SEED` for one real deck), to audit that monstrous sentences pay and decent ones cost. |
 | `sim/playtest/`, `sim/*.py` | Historical: scripted playtests on the PR #2 engine, and the original Python sims the bots were ported from. Their rules and targets are out of date. |
+| `src/trail/` | Paper Trail, the back-to-roots demo (`dist/paper-trail.html`): `engine/` (cards, bots, core), `ui/`, `styles/`. Reuses the word content in `src/engine/content.js` and `lex.js`. Tuned by `sim/trail/run.js`. |
 | `docs/how-to-play/` | The Staff Induction (how-to-play video): voiceover script, build brief, UI findings. |
 | `test/` | Node scripts: `balance.js` plays bot-only games at every table size, and `human-actions.js` drives the human seat through 900 games. |
 
@@ -63,4 +64,17 @@ Logged round by round in `sim/fun/CHANGELOG.md`.
 ```sh
 node test/balance.js
 node test/human-actions.js
+node test/trail.js
 ```
+
+## Paper Trail
+
+The original idea with the layers taken off: a shared profit target, a three-card policy read as one sentence, departmental handovers, and never knowing whether a bad result was luck, incompetence or a Mole.
+
+- 4 to 6 desks, 5 quarters, one target. Every department folder holds a draft policy; you hold one word of each suit.
+- Three passes a quarter. Each pass you must swap one of your words into the folder on your desk, then it moves on. Your input matters.
+- Every policy is enacted. The read-out shows each sentence, its value and who handled it; changes you could not have seen are blacked out.
+- The CEO rotates and pulls one file a quarter, which un-redacts it and puts stickers on the people who touched it.
+- Year end: name the Mole, or nobody. Right is +5, wrong is −3. Sometimes there is no Mole.
+
+`PT.newGame({ players, seed, co, role, spectate })`, then `PT.apply(state, 0, action)` with `swap`, `pull`, `vote` or `advance`. URL flags: `?play`, `?fast`, `?seats=`, `?seed=`, `?mole`, `?loyal`. Balance: `node sim/trail/run.js 3000`.

@@ -1,0 +1,854 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Only Profit: Paper Trail</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4A3020">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&family=Share+Tech+Mono&family=Courier+Prime:wght@400;700&family=Caveat:wght@700&display=swap">
+<style>
+/* Tokens and materials: wood desk, felt blotter, paper. One look, no dark variant. */
+:root {
+  color-scheme: light;
+  --paper: #F3ECDA; --paper-2: #E6DCC1; --thermal: #FBFAF5; --rule: #CFC3A4; --manila: #E3C98E; --manila-lo: #C9AB6A;
+  --ink: #1C1B19; --ink-2: #5E5A50; --ink-3: #8C8576;
+  --red: #C8241B; --red-lo: #8E160F; --good: #2C6A4E; --gold: #C9A227;
+  --a: #3F63B8; --t: #C9A227; --m: #7B4FA6;
+  --brand: #D9261C; --brand-lo: #8E160F;
+  --wood: #6E4A2E; --wood-hi: #8A5E3B; --wood-lo: #4A3020; --felt: #2F5D45; --felt-lo: #244A37;
+  --lift: 0 1px 0 rgba(0,0,0,.18), 0 10px 18px -10px rgba(0,0,0,.6);
+  --f-body: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-seg: "Share Tech Mono", ui-monospace, Menlo, monospace;
+  --f-type: "Courier Prime", "Courier New", monospace;
+  --f-hand: "Caveat", "Comic Sans MS", cursive;
+  --bounce: cubic-bezier(.34, 1.56, .64, 1);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --woodgrain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .35' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box }
+html { height: 100%; background: var(--wood-lo) }
+body { margin: 0; min-height: 100%; color: var(--ink); font: 15px/1.4 var(--f-body); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  background: var(--woodgrain), radial-gradient(120% 80% at 50% 0, var(--wood-hi), var(--wood) 55%, var(--wood-lo)); background-size: max(100%, 600px) 300px, auto; background-attachment: fixed }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; -webkit-tap-highlight-color: transparent }
+button:focus-visible { outline: 2px solid #E9C46A; outline-offset: 3px }
+button:disabled { cursor: default }
+p, h1, h2, ol { margin: 0 }
+.num { font-family: var(--f-seg); font-variant-numeric: tabular-nums }
+.label { font: 700 10.5px/1.2 var(--f-type); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2) }
+.up { color: var(--good) } .dn { color: var(--red) } .nil { color: var(--ink-3) }
+#app { position: relative; min-height: 100dvh; max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column;
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)) }
+.mk { fill: currentColor } .mk .s { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round }
+
+/* the one button: a chunky desk key, never a flat pill */
+.key { display: block; margin: 18px auto 0; padding: 13px 30px 14px; border-radius: 9px; color: #fff; font: 800 17px/1 var(--f-body); letter-spacing: .02em;
+  background: linear-gradient(#ffffff2e, #fff0 45%), var(--brand); transform: rotate(-1.2deg);
+  box-shadow: inset 0 1px 0 #ffffff59, inset 0 -3px 0 #0000002e, 0 5px 0 var(--brand-lo), 0 12px 16px -6px rgba(0,0,0,.55); transition: transform .12s, box-shadow .12s, filter .2s }
+.key:active:not(:disabled) { transform: rotate(-1.2deg) translateY(4px); box-shadow: inset 0 1px 0 #ffffff59, inset 0 -3px 0 #0000002e, 0 1px 0 var(--brand-lo), 0 4px 6px -3px rgba(0,0,0,.5) }
+.key:disabled { filter: saturate(.25) brightness(.9); opacity: .7 }
+.ghost { font: 700 11px/1 var(--f-type); letter-spacing: .14em; text-transform: uppercase; color: #F3ECDAb3; padding: 10px 16px }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important } }
+/* Title letterhead and the induction memo: paper on the desk. */
+.title { flex: 1; display: grid; place-items: center; padding: 20px 0 }
+.letterhead, .memo, .sheet { position: relative; width: min(100%, 430px); background: var(--grain), linear-gradient(#FBF6E6, var(--paper)); background-size: 160px, auto;
+  border-radius: 3px; box-shadow: 0 1px 0 #fff8 inset, 0 2px 3px rgba(0,0,0,.3), 0 30px 40px -22px rgba(0,0,0,.75) }
+.letterhead { padding: 0 26px 34px; transform: rotate(-1deg); text-align: center }
+.letterhead::after, .memo::after { content: ''; position: absolute; inset: 4px -5px -5px 5px; z-index: -1; background: var(--paper-2); border-radius: 3px; transform: rotate(1.6deg); box-shadow: 0 8px 14px -8px rgba(0,0,0,.6) }
+.lh-band { display: flex; align-items: center; gap: 10px; margin: 0 -26px; padding: 14px 22px; color: #fff; background: linear-gradient(#ffffff1f, #fff0), var(--brand); border-radius: 3px 3px 0 0;
+  font: 800 14px/1.15 var(--f-body); letter-spacing: .01em; text-align: left; box-shadow: inset 0 -3px 0 #00000026 }
+.lh-band .mk { width: 30px; height: 30px; flex: none }
+.lh-band em { font: 400 12px var(--f-type); font-style: normal; opacity: .85; white-space: nowrap }
+.pre { margin-top: 46px; font: 700 11px/1 var(--f-type); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3) }
+.title h1 { position: relative; display: inline-block; margin-top: 12px; font: 900 clamp(64px, 21vw, 96px)/.84 var(--f-body); letter-spacing: -.045em; text-transform: uppercase; color: var(--ink) }
+/* a marker bar across the bottom of the wordmark, with the brand peeking out */
+.title h1::after { content: ''; position: absolute; left: -4%; right: 38%; bottom: -.16em; height: .13em; background: var(--ink); border-radius: 2px 5px 3px 6px; transform: rotate(-.6deg) }
+.title h1::before { content: ''; position: absolute; left: 66%; right: -3%; bottom: -.16em; height: .13em; background: var(--brand); border-radius: 4px 2px 5px 2px; transform: rotate(.5deg) }
+.seats { display: flex; justify-content: center; gap: 10px; margin-top: 54px }
+.seat { width: 76px; padding: 9px 0 8px; border-radius: 5px 5px 2px 2px; background: var(--manila); color: var(--ink-2); font: 700 10px/1 var(--f-type); letter-spacing: .12em; text-transform: uppercase;
+  box-shadow: inset 0 1px 0 #fff6, inset 0 -2px 0 var(--manila-lo), 0 3px 5px -2px rgba(0,0,0,.4); transition: transform .18s var(--bounce) }
+.seat b { display: block; font: 900 26px/1 var(--f-body); color: var(--ink); margin-bottom: 3px }
+.seat.on { transform: translateY(-7px) rotate(-2deg); background: var(--thermal); box-shadow: inset 0 3px 0 var(--brand), 0 9px 10px -5px rgba(0,0,0,.5) }
+
+.memo { padding: 26px 26px 30px; transform: rotate(.6deg); font: 15px/1.45 var(--f-type) }
+.memo-h { display: grid; gap: 2px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); font-size: 12.5px; color: var(--ink-2) }
+.memo-h b { font: 900 34px/1 var(--f-body); letter-spacing: .06em; color: var(--ink); margin-bottom: 6px }
+.memo ol { margin: 16px 0 0; padding-left: 22px; display: grid; gap: 10px }
+.memo ol em { font-style: normal; background: linear-gradient(transparent 55%, #F2D94E99 55%) }
+.memo-f { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--rule); color: var(--ink-2); font-size: 13.5px }
+.role { width: max-content; margin: 22px auto 0; padding: 5px 16px 3px; border: 4px solid; border-radius: 6px; color: var(--good); font: 900 38px/1 var(--f-body); letter-spacing: .08em; transform: rotate(-5deg);
+  mix-blend-mode: multiply; mask: var(--grain) 0 0/90px luminance, linear-gradient(#000, #000); mask-composite: exclude; -webkit-mask-composite: xor; animation: thump .45s .25s var(--bounce) both }
+.role.mole { color: var(--red) }
+.you { margin-top: 12px; text-align: center; font: 700 15px/1.3 var(--f-body) }
+@keyframes thump { from { transform: rotate(-12deg) scale(2.4); opacity: 0 } 60% { opacity: 1 } to { transform: rotate(-5deg) scale(1) } }
+/* Masthead: company, quarter tab, raffle-ticket profit; then the staff name badges. */
+.mast { display: flex; align-items: center; gap: 10px; color: var(--paper) }
+.co { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font: 800 13px/1.1 var(--f-body); text-shadow: 0 1px 2px #0008 }
+.co .mk { width: 26px; height: 26px; flex: none; padding: 4px; border-radius: 6px; background: var(--brand); color: #fff; box-shadow: inset 0 1px 0 #fff4, 0 2px 4px #0006 }
+.co span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical }
+.qtab { flex: none; padding: 5px 9px 4px; background: var(--manila); color: var(--ink); border-radius: 4px 4px 1px 1px; text-align: center; box-shadow: inset 0 -2px 0 var(--manila-lo), 0 3px 5px -2px #000a; transform: rotate(-2deg) }
+.qtab b { display: block; font: 900 18px/1 var(--f-body) } .qtab span { font: 700 8.5px/1 var(--f-type); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2) }
+.ticket { position: relative; flex: none; display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 5px; padding: 5px 16px 9px; background: var(--thermal); color: var(--ink); transform: rotate(1.5deg);
+  -webkit-mask: radial-gradient(circle 5px at 0 50%, #0000 98%, #000) 0 0/51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, #0000 98%, #000) 100% 0/51% 100% no-repeat;
+  mask: radial-gradient(circle 5px at 0 50%, #0000 98%, #000) 0 0/51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, #0000 98%, #000) 100% 0/51% 100% no-repeat; filter: drop-shadow(0 3px 3px #0007) }
+.ticket .label { grid-column: 1 / -1; font-size: 8.5px; color: var(--red) }
+.ticket b { font-size: 27px; line-height: 1; color: var(--red) } .ticket .of { font-size: 13px; color: var(--ink-2) }
+.ticket i { position: absolute; left: 12px; right: 12px; bottom: 4px; height: 3px; background: linear-gradient(90deg, var(--red) var(--p), var(--rule) var(--p)) }
+.ticket.bump b { display: inline-block; animation: bump .5s var(--bounce) }
+@keyframes bump { 40% { transform: scale(1.35) } }
+
+.staff { display: flex; gap: 6px; margin: 14px 0 26px }
+.badge { position: relative; flex: 1; min-width: 0; display: block; padding: 0 0 5px; background: var(--thermal); border-radius: 5px; text-align: center; box-shadow: 0 2px 4px -1px #0009; color: var(--ink) }
+.badge:nth-child(odd) { transform: rotate(-1.4deg) } .badge:nth-child(3n) { transform: rotate(1.8deg) }
+.hello { display: block; padding: 3px 0 2px; border-radius: 5px 5px 0 0; background: var(--brand); color: #fff; font: 900 7.5px/1 var(--f-body); letter-spacing: .22em; text-indent: .22em }
+.badge > b { display: block; padding: 2px 3px 0; font: 700 clamp(15px, 4.6vw, 22px)/1.05 var(--f-hand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.badge.me .hello { background: var(--ink) }
+.badge.me { box-shadow: 0 0 0 2px var(--paper), 0 4px 7px -1px #000b }
+/* CEO is a dog-eared gold sticker */
+.ceo { position: absolute; top: -9px; right: -5px; z-index: 1; padding: 3px 5px 2px; background: linear-gradient(225deg, #0000 5px, #E9C46A 5.5px); color: #3b2c00; font: 900 8px/1 var(--f-body); letter-spacing: .08em; font-style: normal; transform: rotate(9deg); filter: drop-shadow(0 1px 1px #0008) }
+.stks { position: absolute; left: 0; right: 0; top: calc(100% - 4px); display: grid; justify-items: center; pointer-events: none }
+.stk { grid-area: 1 / 1; max-width: 118%; padding: 2px 4px 1px; border-radius: 2px; background: #F2D94E; color: #4a3b00; font: 900 6.5px/1 var(--f-body); letter-spacing: .04em; font-style: normal; white-space: nowrap; transform: rotate(var(--r)); box-shadow: 0 1px 2px #0007 }
+.stk:nth-child(2) { margin-top: 7px } .stk:nth-child(3) { margin-top: 14px }
+.stk.bad { background: var(--red); color: #fff }
+.stk:last-child { animation: slap .4s var(--bounce) }
+@keyframes slap { from { transform: rotate(var(--r)) scale(2.2); opacity: 0 } }
+
+/* stripes between quarters */
+.wipe { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; overflow: hidden; pointer-events: none;
+  background: repeating-linear-gradient(-55deg, var(--brand) 0 44px, var(--brand-lo) 44px 88px); animation: wipe 1.5s cubic-bezier(.7, 0, .3, 1) both }
+.wipe-in { padding: 18px 34px 20px; background: var(--thermal); text-align: center; transform: rotate(-3deg); box-shadow: 0 14px 30px -10px #000c; animation: thump .4s .2s var(--bounce) both }
+.wipe-in b { display: block; font: 900 84px/.9 var(--f-body); letter-spacing: -.04em } .wipe-in span { font: 700 13px var(--f-type); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2) }
+@keyframes wipe { from { clip-path: polygon(-60% 0, -60% 0, -100% 100%, -100% 100%) } 28%, 72% { clip-path: polygon(-60% 0, 160% 0, 100% 100%, -100% 100%) } to { clip-path: polygon(200% 0, 160% 0, 100% 100%, 160% 100%) } }
+/* Word cards: one size everywhere. Suit owns the colour; the corner mark is the worth. */
+.card { container-type: inline-size; position: relative; flex: 1; min-width: 0; aspect-ratio: 5 / 6; display: grid; place-items: center; padding: 16px 5px 10px; border-radius: 9px; text-align: center; color: var(--ink);
+  background: var(--grain) 0 0/160px, linear-gradient(#FDFBF3, #F1EAD6); box-shadow: inset 0 0 0 1px #fff9, 0 1px 0 #0003, 0 8px 12px -7px #000b; transition: transform .22s var(--bounce), opacity .2s, box-shadow .2s }
+.card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9%; border-radius: 9px 9px 0 0; background: var(--c); box-shadow: inset 0 -1px 0 #0002 }
+.s-a { --c: var(--a) } .s-t { --c: var(--t) } .s-m { --c: var(--m) }
+.card .w { font: 800 clamp(10px, calc(158cqi / var(--len)), 23cqi)/1.02 var(--f-body); letter-spacing: -.02em; text-wrap: balance }
+.card .v { position: absolute; right: 6%; bottom: 5%; font: 400 19cqi/1 var(--f-seg); letter-spacing: -.08em }
+.card .v.q { color: var(--m); font-weight: 700 }
+.card.fx { background: var(--grain) 0 0/160px, linear-gradient(#F6F0FB, #E9E0F0) }
+.tape { position: absolute; left: 50%; top: 14%; transform: translateX(-50%) rotate(-2deg); padding: 2px 7px 1px; background: #EBDDA4cc; color: #5b4a12; font: 700 8.5cqi/1.1 var(--f-type); white-space: nowrap; box-shadow: 0 1px 1px #0003 }
+/* a slot someone has already changed carries a paperclip */
+.card.cov::after { content: ''; position: absolute; left: 9%; top: -7%; width: 9%; height: 24%; border: 2px solid #8d9499; border-radius: 6px; border-bottom-color: #0000; box-shadow: 0 1px 0 #0003 }
+button.card:active { transform: scale(.96) }
+.hl { padding: 0 .16em; margin: 0 -.06em; border-radius: 3px 5px 2px 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; background: color-mix(in srgb, var(--c) 34%, transparent) }
+.h-a { --c: var(--a) } .h-t { --c: #E3B91E } .h-m { --c: var(--m) }
+.line { font: 800 clamp(19px, 5.6vw, 25px)/1.22 var(--f-body); letter-spacing: -.02em; text-wrap: balance }
+.tot { font-size: .92em; font-weight: 400; white-space: nowrap } .line s { font-size: .7em; font-weight: 400; color: var(--ink-3); margin-right: .2em }
+/* The blotter: a manila folder lands, you swap one word, it goes in the out tray. */
+.blotter { position: relative; width: min(100%, 520px); margin: 0 auto; display: flex; flex-direction: column; padding: 30px 14px 30px; border-radius: 14px;
+  background: var(--grain) 0 0/160px, radial-gradient(120% 90% at 50% 0, #3A7054, var(--felt) 60%, var(--felt-lo)); box-shadow: inset 0 0 0 1px #0004, inset 0 2px 14px #0007, 0 2px 0 #ffffff14 }
+/* leather corners */
+.blotter::before, .blotter::after { content: ''; position: absolute; width: 46px; height: 46px; bottom: 0; background: linear-gradient(#5b3a22, #3b2414); box-shadow: inset 0 0 0 1px #0005, inset 0 0 0 3px #ffffff0d }
+.blotter::before { left: 0; border-radius: 0 0 0 14px; clip-path: polygon(0 0, 100% 100%, 0 100%) } .blotter::after { right: 0; border-radius: 0 0 14px 0; clip-path: polygon(100% 0, 100% 100%, 0 100%) }
+.folder { position: relative; padding: 12px 12px 14px; border-radius: 3px 8px 8px 8px; background: var(--grain) 0 0/160px, linear-gradient(var(--manila), #DCC081); box-shadow: inset 0 1px 0 #fff5, 0 1px 0 var(--manila-lo), 0 14px 18px -12px #000c }
+.folder.in { animation: land .55s cubic-bezier(.2, .9, .3, 1.15) both }
+.ftab { position: absolute; left: 0; bottom: 100%; padding: 4px 16px 2px 12px; background: var(--manila); border-radius: 6px 12px 0 0; font: 700 10.5px/1.3 var(--f-type); letter-spacing: .12em; text-transform: uppercase; color: #5b4720; box-shadow: inset 0 1px 0 #fff5 }
+/* routing slip: who touches this folder, in order */
+.slip { position: absolute; right: 10px; bottom: calc(100% - 9px); display: flex; background: var(--thermal); transform: rotate(1.5deg); box-shadow: 0 2px 3px -1px #0008; font: 700 15px/1 var(--f-hand) }
+.slip span { padding: 4px 8px 3px; color: var(--ink-3) } .slip span + span { border-left: 1px dashed var(--rule) }
+.slip .done { text-decoration: line-through; text-decoration-thickness: 1.5px } .slip .now { color: var(--ink); background: linear-gradient(transparent 50%, #F2D94Eaa 50%) }
+.folder .line { min-height: 3.7em; display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 0 .3em; margin: 4px 0 10px; padding: 10px 12px; background: var(--thermal); border-radius: 2px; box-shadow: 0 1px 2px #0004 }
+.slots, .hand { display: flex; gap: 9px }
+.hand { padding: 0 12px }
+.card.placed { transform: translateY(-5px) rotate(-2.5deg); box-shadow: inset 0 0 0 1px #fff9, 0 0 0 2.5px var(--ink), 0 14px 14px -8px #000c; animation: drop .3s var(--bounce) }
+.punch { display: flex; align-items: center; gap: 7px; margin: 14px 2px 10px; color: #F3ECDA99; font: 700 9.5px/1 var(--f-type); letter-spacing: .14em; text-transform: uppercase }
+.punch i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #F3ECDA66 } .punch i.done { background: #0a1c13; border-color: #0a1c13; box-shadow: inset 0 1px 2px #000 } .punch i.now { border-color: var(--paper); box-shadow: 0 0 0 3px #F3ECDA22 }
+.punch span { margin-left: auto }
+.hand.in .card { animation: deal .45s var(--bounce) both } .hand.in .card:nth-child(2) { animation-delay: .06s } .hand.in .card:nth-child(3) { animation-delay: .12s }
+.hand .card:nth-child(1) { transform: rotate(-2deg) } .hand .card:nth-child(3) { transform: rotate(2deg) }
+.hand .card.dim { opacity: .62 } .hand .card.taken { transform: translateY(6px) rotate(3deg); filter: saturate(.7) brightness(.97) }
+/* the out tray */
+.tray { position: relative; align-self: center; margin-top: 18px; width: 210px; padding: 7px 9px 12px; border-radius: 4px 4px 9px 9px; background: linear-gradient(#3a3d40, #1f2123); transform: perspective(420px) rotateX(16deg) rotate(-1deg);
+  box-shadow: inset 0 2px 0 #ffffff26, inset 0 -5px 0 #0006, 0 12px 14px -8px #000d; transition: transform .14s, opacity .2s }
+.tray span { display: block; padding: 10px 0 9px; background: var(--thermal); border-radius: 2px; color: var(--ink); font: 800 16px/1 var(--f-body); box-shadow: 0 2px 0 var(--paper-2), 0 4px 0 #d9cfb4 }
+.tray::before { content: 'OUT'; position: absolute; left: 50%; bottom: 1px; transform: translateX(-50%); font: 700 6.5px/1 var(--f-type); letter-spacing: .3em; text-indent: .3em; color: #ffffff99 }
+.tray:disabled { opacity: .4 } .tray:disabled span { background: #0000; box-shadow: none; color: #fff6 }
+.tray:active:not(:disabled) { transform: perspective(420px) rotateX(16deg) rotate(-1deg) translateY(3px) }
+@keyframes land { from { transform: translateX(110%) rotate(9deg) } }
+@keyframes deal { from { transform: translateY(60px); opacity: 0 } }
+@keyframes drop { from { transform: translateY(-22px) rotate(4deg) scale(1.06) } }
+/* The read-out: finished policies with their paper trail. Black marker hides what you can't know. */
+.readout { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-content: start; gap: 30px 16px; padding-bottom: 76px }
+.qsum { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: center; gap: 10px; margin-bottom: -8px; color: var(--paper); opacity: .55; transition: opacity .3s }
+.qsum .label { color: inherit } .qsum .tot { font-size: 30px; color: var(--paper) } .qsum.on { opacity: 1 }
+.qsum.on .tot.up { color: #8fd9af } .qsum.on .tot.dn { color: #ff9c8f }
+.pol { position: relative; padding: 14px 76px 12px 14px; background: var(--grain) 0 0/160px, linear-gradient(#FBF6E6, var(--paper)); border-radius: 2px 6px 3px 3px; box-shadow: 0 1px 0 #fff8 inset, 0 12px 16px -11px #000d }
+.pol:nth-of-type(odd) { transform: rotate(-.5deg) } .pol:nth-of-type(3n) { transform: rotate(.6deg) }
+.pol.new { animation: file .5s cubic-bezier(.2, .9, .3, 1.1) both }
+.ptab { position: absolute; left: 0; bottom: 100%; padding: 3px 14px 1px 10px; background: var(--manila); border-radius: 5px 10px 0 0; font: 700 9.5px/1.3 var(--f-type); letter-spacing: .12em; text-transform: uppercase; color: #5b4720 }
+.pol .line { font-size: clamp(18px, 5.2vw, 22px) }
+.stamp { position: absolute; right: 10px; top: 8px; min-width: 56px; padding: 6px 6px 3px; border: 3px solid; border-radius: 50%; text-align: center; font-size: 26px; line-height: 1.25; transform: rotate(8deg); mix-blend-mode: multiply }
+.pol.new .stamp { animation: stampin .4s .35s var(--bounce) both }
+.trail { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 4px; margin-top: 11px }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px 2px; border-radius: 3px; background: #fff9; box-shadow: 0 0 0 1px var(--rule); font: 13px/1.2 var(--f-seg) }
+.chip + .chip::before { content: ''; width: 7px; height: 1.5px; margin-left: -12px; margin-right: 5px; background: var(--ink-3); flex: none }
+.chip + .chip { margin-left: 8px }
+.who { font: 700 16px/1 var(--f-hand); color: var(--ink) } .chip.start .who, .chip.luck .who { font: 700 9px/1 var(--f-type); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2) }
+.chip b { font-weight: 400 } .chip.start b { color: var(--ink-2) }
+.chip.luck { background: color-mix(in srgb, var(--m) 14%, #fff9) }
+/* permanent marker */
+.bar { width: 26px; height: 13px; background: var(--ink); border-radius: 2px 4px 3px 5px; transform: rotate(-2deg) }
+.pol.lift .chip b { animation: unink .6s .15s both }
+/* a colleague's sticky note */
+.sticky { position: relative; width: max-content; max-width: 100%; margin: 12px 0 0 auto; padding: 7px 12px 6px; background: linear-gradient(#F7E46B, #F0D84A); font: 700 18px/1.05 var(--f-hand); transform: rotate(-2deg) translateX(58px); box-shadow: 0 6px 7px -5px #0009 }
+.sticky i { display: block; font-size: 14px; font-style: normal; color: #7a6a1d; text-align: right } .sticky i::before { content: '– ' }
+.pulledtag { position: absolute; right: 8px; bottom: 8px; padding: 3px 7px 1px; border: 2.5px solid; border-radius: 4px; color: var(--red); font: 900 11px/1.1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; transform: rotate(-7deg); mix-blend-mode: multiply }
+.pol.lift .pulledtag { animation: stampin .4s var(--bounce) both }
+.pol.pulled { box-shadow: 0 0 0 2px var(--red), 0 12px 16px -11px #000d }
+.pulltab { position: absolute; right: 14px; top: 100%; padding: 5px 12px 6px; background: var(--red); color: #fff; border-radius: 0 0 8px 8px; font: 800 12px/1 var(--f-body); box-shadow: inset 0 2px 3px #0005, 0 5px 6px -3px #000a; transition: transform .12s }
+.pulltab:active { transform: translateY(3px) }
+.foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; place-items: center; padding: 12px 12px max(14px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(#0000, #20120ad9 45%); pointer-events: none }
+.foot > * { pointer-events: auto } .foot .key { margin: 0 }
+/* brass plate */
+.plate { padding: 7px 16px 6px; border-radius: 3px; background: linear-gradient(#E7CD7C, #B5913A); color: #3b2c06; font: 700 11px/1.2 var(--f-type); letter-spacing: .1em; text-transform: uppercase; box-shadow: inset 0 1px 0 #fff7, inset 0 -1px 0 #0004, 0 4px 6px -2px #000a }
+@keyframes file { from { transform: translateY(40px) rotate(3deg); opacity: 0 } }
+@keyframes stampin { from { transform: rotate(-8deg) scale(2.6); opacity: 0 } }
+@keyframes unink { from { background: var(--ink); color: var(--ink); box-shadow: 0 0 0 3px var(--ink) } to { background: #0000; box-shadow: none } }
+/* Year end: the vote, then the annual report. */
+.vote { flex: 1; width: min(100%, 520px); margin: 22px auto 0; padding: 26px 16px 28px; border-radius: 14px; text-align: center;
+  background: var(--grain) 0 0/160px, radial-gradient(120% 90% at 50% 0, #3A7054, var(--felt) 60%, var(--felt-lo)); box-shadow: inset 0 0 0 1px #0004, inset 0 2px 14px #0007 }
+.vote h2 { font: 900 clamp(34px, 10vw, 46px)/1 var(--f-body); letter-spacing: -.03em; color: var(--paper); text-shadow: 0 2px 0 #0005 }
+.names { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 14px; margin: 28px 6px 0 }
+.names .badge { padding-bottom: 9px; transition: transform .2s var(--bounce), box-shadow .2s } .names .badge > b { font-size: 30px; padding-top: 5px } .names .hello { font-size: 9.5px; padding: 5px 0 4px }
+.names .badge.nobody .hello { background: var(--ink-3) } .names .badge.nobody > b { color: var(--ink-2) }
+.names .badge.on { transform: scale(1.06) rotate(-2deg); box-shadow: 0 0 0 3px var(--red), 0 12px 14px -6px #000c }
+.names .stks { top: calc(100% - 6px) } .names .stk { font-size: 8px }
+.odds { margin-top: 30px; color: #F3ECDAb3; font-size: 13px; letter-spacing: .04em }
+.report { flex: 1; display: grid; place-items: start center; padding: 14px 0 30px }
+.sheet { width: min(100%, 480px); padding: 0 22px 30px; text-align: center }
+.sheet .lh-band { margin: 0 -22px }
+.verdict { width: max-content; margin: 30px auto 0; padding: 6px 16px 3px; border: 4px solid; border-radius: 6px; font: 900 clamp(26px, 8vw, 34px)/1 var(--f-body); letter-spacing: .04em; text-transform: uppercase; transform: rotate(-4deg); mix-blend-mode: multiply; animation: thump .45s .2s var(--bounce) both }
+.sum { display: flex; justify-content: center; align-items: baseline; gap: 10px; margin-top: 18px; font-size: 22px; color: var(--ink-2) }
+.sum .eq { font-size: 40px; color: var(--ink) } .sum .eq::before { content: '= '; font-size: 22px; color: var(--ink-3) } .sum .of { font-size: 16px }
+.say { margin-top: 8px; font: 14px/1.4 var(--f-type); color: var(--ink-2); text-wrap: balance }
+.roll { margin-top: 22px; display: grid; gap: 12px; text-align: left }
+.row { display: grid; grid-template-columns: 104px 46px 1fr; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--rule) }
+.row .badge { transform: none; box-shadow: 0 0 0 1px var(--rule), 0 2px 3px -1px #0005 } .row .badge > b { font-size: 21px } .row .stks { display: none }
+.row .net { font-size: 22px; text-align: right }
+.rolestamp { position: absolute; right: -14px; top: -9px; z-index: 1; padding: 2px 5px 0; border: 2.5px solid; border-radius: 4px; color: var(--red); background: #FBFAF5cc; font: 900 11px/1.1 var(--f-body); letter-spacing: .1em; font-style: normal; transform: rotate(9deg) }
+.rosette { justify-self: start; padding: 4px 9px 3px; border-radius: 99px; background: radial-gradient(circle at 30% 30%, #F4DA7A, var(--gold)); color: #3b2c00; font: 800 10.5px/1.1 var(--f-body); letter-spacing: .03em; box-shadow: 0 0 0 2px #fff8 inset, 0 2px 3px #0005; transform: rotate(-3deg) }
+.exhibit { margin-top: 20px; text-align: left } .exhibit .line { margin-top: 5px; font-size: clamp(17px, 4.8vw, 20px) }
+@media (min-width: 720px) { .co { font-size: 16px } .staff { gap: 12px; max-width: 760px; width: 100%; margin-inline: auto } .stk { font-size: 8px } }
+</style>
+<div id="app"></div>
+<script>
+// Company words, valued like the deck: a = Actions, t = Targets (~1 in 4 cards), m = Modifiers.
+// One entry per company noun; the playable companies are listed in src/ui/02-brand.js.
+const OP_LEX = {
+  op: { a: [['Asset-Strip', 2], ['Pay Dividends to', -1]], t: [['the Shareholders', -1], ['the Bonus Pool', 0], ['the Boardroom Bar', -1], ['the Profit Target', 0], ["the Founders' Portrait", 0], ['the Golden Parachutes', -1]], m: [['Before the AGM', 2], ['For the Shareholders', 1]], subj: ['Profit Maximisation', 'Shareholder Joy', 'Bonus Pool Refresh'] },
+  granny: { a: [['Re-home', 1], ['Speed-Date', 0]], t: [['the Grannies', 2], ['the Hip Replacements', 1], ['the Mobility Scooters', 1], ['Bingo Night', 0], ['Speed Dating (90+)', 0], ['the Inheritance Lawyers', -2]], m: [['Before the Will Is Read', 2], ['With Mild Sedation', 1], ['After Bingo', -1]], subj: ['Granny Retention Drive', 'Inheritance Matchmaking', 'Bingo Night Synergies'] },
+  clown: { a: [['Honk at', 1], ['Juggle', 'V']], t: [['the Toddlers', 2], ['Nap Time', 1], ['the Ball Pit', 1], ['the Balloon Animals', 0], ['the Helicopter Parents', -1], ['the Childcare Inspector', -2]], m: [['Without Telling the Parents', 2], ['In Full Makeup', 1], ['Before Nap Time', -1]], subj: ['Ball Pit Deep Clean', 'Clown Car Capacity Review', 'Big Shoes Policy'] },
+  widow: { a: [['Remarry', 1], ['Console', -1]], t: [['the Widows', 2], ['Grief Counselling', 1], ['the Casserole Fund', 1], ['the Late Husbands', 1], ['the Wake Catering', 0], ['the Probate Lawyers', -2]], m: [['Before the Funeral', 2], ['In Lieu of Flowers', 1], ['After a Decent Interval', -2]], subj: ['Widow Pipeline Growth', 'Grief Monetisation', 'Casserole Logistics'] },
+  kidney: { a: [['Refrigerate', 1], ['Transplant', 'V']], t: [['the Kidneys', 2], ['the Spare Kidney', 2], ['the Organ Donors', 1], ['the Ice Baths', 0], ['the Organ Brokers', -1], ['the Coroner', -2]], m: [['While the Donor Sleeps', 2], ['On Ice', 1], ['Under Local Anaesthetic', -1]], subj: ['Kidney Throughput Review', 'Organ Velocity', 'Bathtub Expansion'] },
+  stepdad: { a: [['Ground', 1], ['Adopt', -2]], t: [['the Stepkids', 2], ['the Child Support', 1], ['Custody Weekends', 1], ['the Dad Jokes', 0], ['the Real Dad', -1], ["Mum's Lawyer", -2]], m: [['Without Telling Mum', 2], ['Every Second Weekend', -1], ['Per the Custody Agreement', -2]], subj: ['Stepdad Onboarding', 'Custody Weekend Synergies', 'Barbecue Compliance'] },
+  baby: { a: [['Wean', 1], ['Swaddle', -2]], t: [['the Newborns', 2], ['the Prams', 1], ['Tummy Time', 1], ['the Baby Monitor', 0], ['the Midwives', -1], ['the Maternal Health Nurse', -2]], m: [['Before the First Feed', 2], ['Through the Baby Monitor', 1], ['With a Dummy In', -1]], subj: ['Newborn Talent Pipeline', 'Pram Parking Fees', 'Tummy Time Rightsizing'] },
+  orphan: { a: [['Auction', 2], ['Foster', -2]], t: [['the Foundlings', 2], ['the Gruel', 1], ['the Bunk Beds', 1], ['Adoption Day', 0], ['the Matron', -1], ['Child Services', -2]], m: [['Before Anyone Adopts Them', 2], ['Without Shoes', 1], ['With a Hot Meal', -2]], subj: ['Gruel Portion Review', 'Adoption Day Upsell', 'Orphan Retention Drive'] },
+  intern: { a: [['Ghost', 1], ['Pay', -2]], t: [['the Unpaid Interns', 2], ['the Coffee Order', 1], ['the Reference Letters', 1], ['the Lanyards', 0], ['the Supervisor', -1], ['the Uni Placement Office', -2]], m: [['For Exposure', 2], ['After Hours', 1], ['For Course Credit', -1]], subj: ['Coffee Run Targets', 'Unpaid Leadership Program', 'Lanyard Colour Hierarchy'] },
+  uncle: { a: [['Disinherit', 1], ['Visit', -1]], t: [['the Uncles', 2], ['the Shed', 1], ['the Ute', 1], ['the Unsolicited Advice', 0], ['the Aunties', -1], ['the Family Group Chat', -2]], m: [['At Christmas Lunch', 2], ['After a Few Beers', 1], ['With Everyone Present', -2]], subj: ['Christmas Lunch Seating Plan', 'Shed Asset Review', 'Uncle Engagement Survey'] },
+  ghost: { a: [['Exorcise', 2], ['Hold a Séance for', -1]], t: [['the Ghosts', 2], ['the Haunted Wing', 1], ['the Unfinished Business', 1], ['the Ouija Board', 0], ['the Psychic', -1], ['the Heritage Council', -2]], m: [["Without Telling Them They're Dead", 2], ['Through the Walls', 1], ['With Candles Lit', -1]], subj: ['Haunted Wing Occupancy', 'Ghost Rent Collection', 'Séance Expense Claims'] },
+  semen: { a: [['Freeze', 1], ['Label', -1]], t: [['the Samples', 2], ['the Donor Bank', 1], ['the Specimen Cups', 1], ['the Cryo Freezer', 0], ['the Lab Techs', -1], ['the IVF Ethics Board', -2]], m: [['Unlabelled', 2], ['In Bulk', 1], ['With Chain of Custody', -2]], subj: ['Donor Bank Liquidity', 'Specimen Cup Reuse', 'Freezer Door Incident'] },
+  foreskin: { a: [['Trim', 1], ['Reattach', -2]], t: [['the Foreskins', 2], ['the Offcuts', 1], ['the Skin Grafts', 1], ['the Snipping Tools', 0], ['the Surgeons', -1], ['the Medical Board', -2]], m: [['With Blunt Scissors', 2], ['Wholesale', 1], ['Under General Anaesthetic', -2]], subj: ['Offcut Recovery Program', 'Skin Graft Margins', 'Scissor Budget Freeze'] },
+  placenta: { a: [['Encapsulate', 1], ['Bury', -1]], t: [['the Placentas', 2], ['the Smoothies', 1], ['the Capsules', 1], ['the Birth Plans', 0], ['the Doulas', -1], ['the Obstetrician', -2]], m: [['Fresh', 2], ['Blended', 1], ["With the Mother's Blessing", -2]], subj: ['Placenta Smoothie Menu', 'Capsule Subscription Model', 'Birth Plan Upsell'] },
+  nipple: { a: [['Tape Over', 1], ['Cover', -1]], t: [['the Nipples', 2], ['the Piercings', 1], ['the Nipple Covers', 1], ['the Lactation Room', 0], ['the Dress Code Committee', -1], ['the Censors', -2]], m: [['On the Work Zoom', 2], ['Via the Office Printer', 1], ['Tastefully', -2]], subj: ['Lactation Room Hot-Desking', 'Nipple Cover Procurement', 'Dress Code Clarification'] },
+  pubes: { a: [['Vacuum', 1], ['Comb', -1]], t: [['the Pubes', 2], ['the Wax Strips', 1], ['the Shower Drain', 1], ['the Merkin Stockpile', 0], ['the Beauticians', -1], ['the Health Inspector', -2]], m: [['Down the Plughole', 2], ['Behind the Toilet', 1], ['With a Lint Roller', -1]], subj: ['Shower Drain Recovery', 'Merkin Futures', 'Wax Strip Reuse Trial'] },
+  earwax: { a: [['Dig Out', 1], ['Syringe', -1]], t: [['the Earwax', 2], ['the Cotton Buds', 1], ['the Wax Candles', 1], ['the Ear Trumpets', 0], ['the Audiologist', -1], ['the School Nurse', -2]], m: [['With a Biro', 2], ['By the Kilo', 1], ['With Warm Olive Oil', -1]], subj: ['Earwax By-Product Strategy', 'Cotton Bud Reuse', 'Earwax Candle Range'] },
+  toenail: { a: [['Clip', 1], ['Soak', -1]], t: [['the Toenails', 2], ['the Ingrowns', 1], ['the Clippings', 1], ['the Foot Spa', 0], ['the Podiatrist', -1], ['the Health Department', -2]], m: [['With Pliers', 2], ['Into the Carpet', 1], ['After a Long Soak', -1]], subj: ['Clipping Recovery', 'Foot Spa Water Changes', 'Ingrown Growth Targets'] },
+  tooth: { a: [['Extract', 2], ['Floss', -1]], t: [['the Teeth', 2], ['the Baby Teeth', 1], ['the Gold Fillings', 1], ['the Tooth Fairy Fund', 0], ['the Dental Nurse', -1], ['the Dentist', -2]], m: [['With a Doorknob and String', 2], ['For the Gold', 1], ['After a Check-Up', -1]], subj: ['Tooth Fairy Rate Freeze', 'Gold Filling Recovery', 'Baby Tooth Futures'] },
+  blood: { a: [['Drain', 2], ['Transfuse', -1]], t: [['the Blood Bank', 2], ['the Donors', 1], ['the Plasma', 1], ['the Free Biscuits', 0], ['the Phlebotomist', -1], ['the Blood Service', -2]], m: [['To the Last Drop', 2], ['By the Litre', 1], ['With a Biscuit After', -2]], subj: ['Free Biscuit Review', 'Plasma Margins', 'Donor Return Rates'] },
+  eyeball: { a: [['Gouge', 2], ['Examine', -1]], t: [['the Eyeballs', 2], ['the Corneas', 1], ['the Eye Drops', 1], ['the Glass Eyes', 0], ['the Optometrist', -1], ['the Organ Donor Register', -2]], m: [['With a Melon Baller', 2], ['While They Blink', 1], ['After an Eye Test', -1]], subj: ['Cornea Pipeline', 'Glass Eye Loyalty Scheme', 'Melon Baller Procurement'] },
+  nudes: { a: [['Archive', 0], ['Encrypt', -1]], t: [['the Nudes', 2], ['the Leaked Folder', 1], ['the Cloud Backup', 1], ['the Group Chat', 0], ['the IT Guy', -1], ['the eSafety Commissioner', -2]], m: [['Before the Election', 2], ['By Accident', 1], ['After a Legal Review', -1]], subj: ['Cloud Backup Incident', 'Group Chat Policy Refresh', 'Leaked Folder Monetisation'] },
+  dildo: { a: [['Restock', 1], ['Refund', -1]], t: [['the Previous Owners', 2], ['the Dildos', 1], ['the Returns Bin', 1], ['the Batteries', 0], ['the Display Model', 0], ['the Quality Inspector', -1], ['the ACCC', -2]], m: [['Without a Receipt', 2], ['In Discreet Packaging', 1], ['With a Receipt', -1]], subj: ['Returns Bin Resale', 'Display Model Hygiene', 'Battery Procurement'] },
+  hamster: { a: [['Flush', 2], ['Feed', -1]], t: [['the Hamsters', 2], ['the Wheel', 1], ['the Hamster Balls', 1], ['the Sawdust', 0], ['the Vet', -1], ['Animal Welfare', -2]], m: [['Behind the Fridge', 2], ['In a Shoebox', 1], ['With Fresh Sawdust', -1]], subj: ['Wheel Output Targets', 'Hamster Ball Fleet', 'Shoebox Burial Policy'] },
+  pony: { a: [['Saddle', 1], ['Give a Carrot to', -1]], t: [['the Ponies', 2], ['the Pony Rides', 1], ['the Birthday Parties', 1], ['the Petting Zoo', 0], ['the Farrier', -1], ['the Pony Club Committee', -2]], m: [['At the Knackery', 2], ['For a Fiver a Ride', 1], ['With a Sugar Cube', -1]], subj: ['Pony Ride Pricing', 'Knackery Partnership', 'Birthday Party Upsell'] },
+  goldfish: { a: [['Flush', 2], ['Change the Water for', -1]], t: [['the Goldfish', 2], ['the Fishbowl', 1], ['the Fish Flakes', 1], ['the Little Castle', 0], ['the Pet Shop', -1], ['Animal Welfare', -2]], m: [['Before the Kids Wake Up', 2], ['At the Show', 1], ['With Clean Water', -1]], subj: ['Goldfish Replacement Program', 'Fishbowl Density', 'Show Prize Pipeline'] },
+  pigeon: { a: [['Net', 1], ['Rescue', -1]], t: [['the Pigeons', 2], ['the Racing Pigeons', 1], ['the Breadcrumbs', 1], ['the Pigeon Poo', 0], ['the Bird Lady', -1], ['the Council', -2]], m: [['Under a Bus', 2], ['At the Train Station', 1], ['With the Crusts Off', -1]], subj: ['Pigeon Deterrence', 'Breadcrumb Spend', 'Racing Pigeon Doping Review'] },
+  rat: { a: [['Poison', 2], ['Release', -2]], t: [['the Rats', 2], ['the Lab Rats', 1], ['the Rat King', 1], ['the Pantry', 0], ['the Exterminator', -1], ['the Health Inspector', -2]], m: [['Under the Floorboards', 2], ['In the Walls', 1], ['With a Humane Trap', -1]], subj: ['Rat King Restructure', 'Lab Rat Retention', 'Pantry Access Policy'] },
+  dog: { a: [['Muzzle', 1], ['Walk', -1]], t: [['the Puppies', 2], ['the Old Dog', 2], ['the Dog Park', 1], ['the Chew Toys', 0], ['the Vet', -1], ['the Council Ranger', -2]], m: [['At the Pound', 2], ['On a Short Lead', 1], ['With Belly Rubs', -1]], subj: ['Puppy Pipeline', 'Old Dog Exit Strategy', 'Dog Park Fees'] },
+  feelings: { a: [['Bottle Up', 1], ['Validate', -2]], t: [['the Feelings', 2], ['the Hurt Feelings', 1], ['the Safe Space', 1], ['the Feelings Wheel', 0], ['the Wellbeing Officer', -1], ['the Therapist', -2]], m: [['In the Performance Review', 2], ['Passive-Aggressively', 1], ['With a Hug', -2]], subj: ['Feelings Scope Reduction', 'Safe Space Hot-Desking', 'Vulnerability Freeze'] },
+  ashes: { a: [['Scatter', 1], ['Inter', -2]], t: [['the Ashes', 2], ['the Late Nan', 1], ['the Kitty Litter Reserves', 1], ['the Mantelpiece', 0], ['the Crematorium', -1], ['the Executor', -2]], m: [['Into the Wind', 2], ['Into the Garden Bed', 1], ['With a Eulogy', -2]], subj: ['Ash Reuse Trial', 'Mantelpiece Space Audit', 'Kitty Litter Supplier Review'] },
+  toilet: { a: [['Flush', 2], ['Scrub', -1]], t: [['the Night Cleaner', 2], ['the Toilets', 1], ['the Toilet Paper', 1], ['the Cubicles', 0], ['the Air Freshener', 0], ['the Plumbing Inspector', -2]], m: [['Without Washing Hands', 2], ['During Peak Hour', 1], ['With the Seat Down', -1]], subj: ['Cubicle Time Limits', 'Toilet Paper Rationing', 'Hand-Washing Opt-Out'] },
+  mattress: { a: [['Resell', 2], ['Air Out', -1]], t: [['the Previous Owner', 2], ['the Mattresses', 1], ['the Bed Bugs', 1], ['the Stains', 0], ['the Do Not Remove Tag', 0], ['Consumer Affairs', -2]], m: [['Unwashed', 2], ['Pre-Loved', 1], ['With a Protector', -1]], subj: ['Stain Disclosure Policy', 'Pre-Loved Mattress Margins', 'Bed Bug Retention'] },
+  coffin: { a: [['Exhume', 2], ['Polish', -1]], t: [['the Coffins', 2], ['the Pallbearers', 1], ['the Headstones', 1], ['the Wreaths', 0], ['the Undertaker', -1], ['the Cemetery Trust', -2]], m: [['Before the Wake', 2], ['Six Feet Under', 1], ['With Full Honours', -2]], subj: ['Coffin Reuse Program', 'Pallbearer Headcount', 'Headstone Font Upsell'] },
+  urn: { a: [['Re-gift', 1], ['Dust', -1]], t: [['the Late Grandad', 2], ['the Urns', 1], ['the Columbarium', 1], ['the Gift Shop', 0], ['the Antique Dealer', -1], ['the Executor', -2]], m: [['At a Garage Sale', 2], ['Unlabelled', 1], ['With the Lid On', -1]], subj: ['Garage Sale Strategy', 'Columbarium Density', 'Grandad Asset Review'] },
+  wig: { a: [['Scalp', 2], ['Brush', -1]], t: [['the Chemo Patients', 2], ['the Wigs', 1], ['the Toupees', 1], ['the Comb-Overs', 0], ['the Lost Property Box', 0], ['the Hairdresser', -1], ['the Judges', -2]], m: [['In a Strong Wind', 2], ['Slightly Askew', 1], ['With Wig Tape', -1]], subj: ['Toupee Rollout', 'Comb-Over Strategy', 'Wig Lost Property'] },
+  nappy: { a: [['Reuse', 2], ['Change', -1]], t: [['the Nappies', 2], ['the Nappy Bins', 1], ['the Wipes', 1], ['the Change Table', 0], ['the Childcare Workers', -1], ['the Hygiene Inspector', -2]], m: [['Without Wiping', 2], ['Overnight', 1], ['With Nappy Cream', -1]], subj: ['Nappy Reuse Initiative', 'Wipe Rationing', 'Nappy Bin Collection Frequency'] },
+};
+// Card, subject-line and company words. Data only.
+const OP_CONTENT = (() => {
+  const SUITS = ['Action', 'Target', 'Modifier'];
+  // words carry their value: the more monstrous, the more profitable. Pools are bigger than a deck.
+  // Action = harm, Target = how defenceless (watchdogs lowest), Modifier = manner. 'V' gambles ±2.
+  const WORDS = [
+    {
+      2: ['Destroy', 'Harvest', 'Euthanise', 'Liquidate', 'Dissolve', 'Stuff and Mount'],
+      1: ['Cease and Desist', 'Monetise', 'Outsource', 'Rightsize', 'Offshore', 'Repossess', 'Sedate', 'Rent Out', 'Sunset'],
+      0: ['Restructure', 'Rebrand', 'Consolidate', 'Circle Back On', 'Laminate', 'Synergise', 'Onboard'],
+      '-1': ['Back-Pay', 'Pay Super to', 'Protect', 'Unionise', 'Upskill', 'Mentor', 'Check On', 'Listen to', 'Insure', 'Recall'],
+      '-2': ['Consult', 'Seek Consent from', 'Fact-Check', 'Apologise to', 'Audit', 'Self-Report to'],
+      V: ['Gamify', 'Tokenise', 'Pivot', 'Disrupt'],
+    },
+    {
+      2: ['the Orphans', 'the Babies', 'the Pension Fund', 'the Work Experience Kid', 'the Office Hamster', 'the Recently Bereaved'],
+      1: ['the Interns', 'the Casuals', 'the Night Shift', 'Employee Wellness', 'Sick Leave', 'Customer Trust', 'Long Service Leave', 'the Office Dog'],
+      0: ['the Break Room', 'the Mascot', 'the Photocopier', 'the Christmas Party', 'Casual Friday', 'Legacy Systems', 'the Fax Machine', 'the Regional Office'],
+      '-1': ['the Board', 'the Billionaires', 'the Lawyers', 'the Bank', 'Head Office', 'the Landlord', 'the Consultants', 'the Lobbyists', "the CEO's Nephew", 'Middle Management', 'the Real Estate Agents', 'the Golf Club'],
+      '-2': ['the Regulator', 'the Ombudsman', 'Fair Work', 'the Auditors', 'the Ethics Committee', 'the Tax Office'],
+      V: ['the Share Price', 'the Crypto Wallet', "the Founder's Ashes", 'the Christmas Raffle'],
+    },
+    {
+      2: ['With Expedience', 'Without Anaesthetic', 'Before Anyone Notices', 'In Front of Their Families', 'For Sport'],
+      1: ['Immediately', 'Off the Books', 'At Scale', 'Indefinitely', 'In Perpetuity', 'Over Christmas', 'By Text Message', 'Via Group Email'],
+      '-1': ['Pending Review', 'With Proper Notice', 'Under Supervision', 'In Triplicate', 'Gently', 'At Award Rates', 'After a Risk Assessment', 'With a Support Person'],
+      '-2': ['Ethically', 'With Full Disclosure', 'With Informed Consent', 'Transparently', 'Through Proper Channels', 'At a Loss'],
+      V: ['Allegedly', 'Live on Breakfast TV', 'On Margin', 'At the Casino'],
+    },
+  ];
+  const VALUES = [2, 2, 2, 1, 1, 1, 1, 1, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -2, -2, -2, -2, 'V', 'V'];
+  const FX = [['With Thoughts and Prayers', 'null', -1], ['Retroactively', 'x2', -2], ["Per Legal's Advice", 'shield', -1], ['Without Consultation', 'flip', 0]];
+  const NAMES = ['Gary', 'Denise', 'Trevor', 'Moira', 'Clive', 'Pam', 'Keith', 'Linda'];
+  const DEPTS = ['Finance', 'Marketing', 'Human Resources', 'Legal', 'Operations', 'Compliance', 'R&D', 'Facilities'];
+  // cover pages: template + typeface is the look people learn to recognise
+  const TEMPLATES = ['fax', 'memo', 'wordart', 'clipart', 'report', 'dossier', 'overhead', 'certificate'];
+  const FONTS = ['grotesk', 'typewriter', 'comic', 'serif', 'poster'];
+  const SUBJ = [
+    ['Re:', 'Fwd:', 'Action Required:', 'Quick Win:', 'Exciting News:', 'Per My Last Memo:', 'Circling Back:', 'Low-Hanging Fruit:', 'Confidential:', 'FYI:', 'Synergy Alert:', 'Town Hall Follow-Up:'],
+    ['Wellness Optimisation', 'Pension Agility', 'Break Room Monetisation', 'Synergy Roadmap', 'Headcount Harmony', 'Customer Delight', 'Mandatory Fun Week', 'Coffee Rationalisation', 'The Paperless Paper Drive', 'Cultural Realignment', 'Stakeholder Journey', 'Vision 2000', 'Right-Sizing Our Family', 'Morale Recovery', 'Lean Lunch Hours'],
+    ['(Urgent)', '— Phase II', '— Revised', 'Going Forward', 'for Q3', '(Do Not Forward)', 'v2 FINAL', '— A Win-Win', 'Effective Immediately', '(Pilot)', '— Thoughts?', '(Mandatory)'],
+  ];
+  const LEX = typeof OP_LEX !== 'undefined' ? OP_LEX : require('./lex.js');
+  // a bot answering a memo about them; {n} is the accuser
+  const DISPUTE = ["That is not what I sent.", "That proposal left my desk in perfect health.", "I'd like it minuted that {n} is lying.", "Interesting that it's {n} saying this.", "Check {n}'s desk, not mine.", "I have receipts. Not on me."];
+  return { DISPUTE, SUITS, WORDS, VALUES, FX, NAMES, DEPTS, TEMPLATES, FONTS, SUBJ, LEX };
+})();
+// Paper Trail cards: scoring and the words shared with the main deck. Data and pure helpers only.
+const PT_CARDS = (() => {
+  const C = typeof OP_CONTENT !== 'undefined' ? OP_CONTENT : require('../../engine/content.js');
+  // effect Modifiers: [word, effect, own value]
+  const FX = [['With Thoughts and Prayers', 'null', -1], ['Retroactively', 'x2', -2], ["Per Legal's Advice", 'shield', -1], ['Ironically', 'flip', 0]];
+  const COS = ['op', 'granny', 'clown', 'widow', 'kidney', 'stepdad'];
+  const val = c => (c.v === 'V' ? 0 : c.v);
+  // luck[i] replaces a gamble card's value at the reveal
+  function score(cs, luck) {
+    const v = cs.map((c, i) => (c.v === 'V' && luck ? luck[i] : val(c)));
+    const [a, b, own] = v, fx = cs[2].fx;
+    if (fx === 'null') return own;
+    if (fx === 'x2') return own + 2 * (a + b);
+    if (fx === 'shield') return own + Math.max(0, a) + Math.max(0, b);
+    if (fx === 'flip') return own - (a + b);
+    return a + b + own;
+  }
+  const ev = cs => score(cs);
+  const sentence = cs => cs.map(c => c.w).join(' ');
+  // what an audited swap earns on the name badge
+  const sticker = d => (d >= 2 ? 'GREAT WORK' : d === 1 ? 'TEAM PLAYER' : d >= -1 ? 'ACCEPTABLE!' : 'PLEASE EXPLAIN');
+  return { C, FX, COS, val, score, ev, sentence, sticker };
+})();
+// Paper Trail bots: which word to swap, what they believe, who they blame. Pure; randomness comes in as r().
+const PT_BOTS = (() => {
+  const K = typeof PT_CARDS !== 'undefined' ? PT_CARDS : require('./cards.js');
+  // profit change for swapping each slot
+  function options(f, hand) {
+    const base = K.ev(f.cards);
+    return [0, 1, 2].map(i => { const cs = f.cards.slice(); cs[i] = hand[i]; return K.ev(cs) - base; });
+  }
+  const among = (r, a) => a[Math.floor(r() * a.length)];
+  function pick(s, seat, f, r) {
+    const p = s.P[seat], d = options(f, p.hand), lo = Math.min(...d), hi = Math.max(...d);
+    if (p.mole) {
+      // lie low once a sticker lands, go loud in the last quarter
+      const heat = p.stickers.filter(x => x === 'PLEASE EXPLAIN').length;
+      const nerve = s.q === s.quarters ? 0.85 : heat ? 0.3 : 0.6;
+      if (lo <= -2 && r() < nerve) return d.indexOf(lo);
+    }
+    const slack = r() < 0.12 ? 1 : 0;
+    return among(r, [0, 1, 2].filter(i => d[i] >= hi - slack));
+  }
+  // what seat i can know about a finished folder: a handler sees the totals before and after their own turn
+  function knows(res, i) {
+    const pos = res.route.indexOf(i), d = res.log.map(l => l.d), all = d.map((_, k) => k);
+    if (res.pulled) return d.map(x => ({ d: x, sure: true }));
+    const groups = pos < 0 ? [all] : [all.filter(k => k < pos), [pos], all.filter(k => k > pos)];
+    const out = [];
+    for (const g of groups) { const sum = g.reduce((a, k) => a + d[k], 0); for (const k of g) out[k] = { d: sum / g.length, sure: g.length === 1 }; }
+    return out;
+  }
+  // end of quarter: every bot updates its suspicions
+  function learn(s) {
+    for (let i = 0; i < s.n; i++) {
+      const p = s.P[i];
+      if (p.human) continue;
+      for (const res of s.res) {
+        const kn = knows(res, i);
+        res.route.forEach((seat, k) => {
+          if (seat === i) return;
+          const { d, sure } = kn[k];
+          p.sus[seat] += d < 0 ? -d * (sure ? (d <= -3 ? 1.3 : 1) : 0.8) : -d * (sure ? 0.3 : 0.15);
+        });
+        const n = res.note;
+        if (n && n.by !== i && !n.self) {
+          const truth = kn.every(x => x.sure);
+          if (truth) { if (res.log[res.route.indexOf(n.about)].d > -2) p.sus[n.by] += 3; }
+          else if (n.about !== i) p.sus[n.about] += p.sus[n.by] < 3 ? 1 : 0.3;
+          else p.sus[n.by] += 2;
+        }
+      }
+    }
+  }
+  // the middle handler saw everything; they may leave a note on a policy that tanked
+  function note(s, res, r) {
+    const w = res.route[res.route.length - 1 >> 1 || res.route.length - 1], p = s.P[w];
+    if (p.human) return null;
+    const worst = res.log.reduce((a, l) => (l.d < a.d ? l : a));
+    if (worst.d > -2) return null;
+    if (!p.mole) return worst.seat === w ? { by: w, about: w, self: true } : { by: w, about: worst.seat };
+    if (!s.P[worst.seat].mole) return { by: w, about: worst.seat };
+    const fall = res.route.filter(x => !s.P[x].mole);
+    return fall.length && r() < 0.7 ? { by: w, about: among(r, fall) } : null;
+  }
+  // which file the CEO pulls
+  function pull(s, seat, r) {
+    const p = s.P[seat];
+    const drop = res => res.evDraft - res.evFinal;
+    const open = s.res.filter(res => !knows(res, seat).every(k => k.sure));
+    const pool = open.length ? open : s.res;
+    if (p.mole) {
+      const safe = pool.filter(res => !res.log.some(l => s.P[l.seat].mole && l.d < 0));
+      const frame = safe.filter(res => res.log.some(l => l.d < 0));
+      return among(r, frame.length ? frame : safe.length ? safe : pool).j;
+    }
+    return pool.reduce((a, b) => (drop(b) > drop(a) ? b : a)).j;
+  }
+  function vote(s, seat, r) {
+    const p = s.P[seat];
+    const rank = [...Array(s.n).keys()].filter(x => x !== seat && !(p.mole && s.P[x].mole)).sort((a, b) => p.sus[b] - p.sus[a]);
+    const top = rank[0], gap = p.sus[top] - (rank[1] == null ? 0 : p.sus[rank[1]]);
+    if (p.mole) return p.sus[top] >= 2 || r() < 0.5 ? top : -1;
+    return p.sus[top] >= s.T.voteAt && gap >= 1 ? top : -1;
+  }
+  return { options, pick, knows, learn, note, pull, vote };
+})();
+// Paper Trail rules and state. Pure: no DOM, no Math.random, no clock.
+// apply(state, seat, action) -> { state, events } | { error }
+const PT = (() => {
+  const K = typeof PT_CARDS !== 'undefined' ? PT_CARDS : require('./cards.js');
+  const B = typeof PT_BOTS !== 'undefined' ? PT_BOTS : require('./bots.js');
+  const { WORDS, VALUES, NAMES, DEPTS, LEX } = K.C;
+  // tuning: sim/trail/run.js
+  const T = { quarters: 5, passes: 3, target: { 4: 30, 5: 39, 6: 43 }, clean: 0.2, claw: 5, wrong: 3, voteAt: 8 };
+  const LEXKEY = ['a', 't', 'm'];
+
+  // ---------- rng (s.rs) ----------
+  function rand(s) {
+    let t = (s.rs = (s.rs + 0x6D2B79F5) | 0);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  const ri = (s, n) => Math.floor(rand(s) * n);
+  function shuffle(s, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = ri(s, i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const range = n => [...Array(n).keys()];
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+
+  // ---------- cards ----------
+  // words for one suit and value: company words surface early, the pool refills when dry
+  function word(s, suit, v) {
+    const key = suit + ':' + v;
+    if (!s.bag[key] || !s.bag[key].length) {
+      const own = (LEX[s.co] || LEX.op)[LEXKEY[suit]].filter(w => w[1] === v).map(w => w[0]);
+      const pool = shuffle(s, (WORDS[suit][v] || []).filter(w => !own.includes(w)));
+      for (const w of own) pool.splice(ri(s, Math.ceil(pool.length / 2) + 1), 0, w);
+      s.bag[key] = pool;
+    }
+    return s.bag[key].shift();
+  }
+  // a quarter's cards for one suit; Modifier zeros are effect cards
+  function suitCards(s, suit, count) {
+    // one 24-card deck per suit runs across quarters, reshuffled when it runs dry
+    const d = s.deck[suit];
+    return range(count).map(() => { if (!d.length) d.push(...shuffle(s, VALUES)); return d.shift(); }).map(v => {
+      if (suit === 2 && v === 0) { const f = K.FX[ri(s, K.FX.length)]; return { s: suit, w: f[0], v: f[2], fx: f[1] }; }
+      return { s: suit, w: word(s, suit, v), v };
+    });
+  }
+
+  // ---------- setup ----------
+  function newGame(o = {}) {
+    const n = clamp(o.players || 5, 4, 6);
+    const s = { rs: (o.seed == null ? 1 : o.seed) | 0, n, co: K.COS.includes(o.co) ? o.co : null, spectate: !!o.spectate, T, quarters: T.quarters,
+      q: 0, profit: 0, target: T.target[n], phase: 'desk', pass: 0, P: [], F: [], res: null, hist: [], bag: {}, deck: [[], [], []], end: null };
+    if (!s.co) s.co = K.COS[ri(s, K.COS.length)];
+    const names = shuffle(s, NAMES);
+    for (const i of range(n)) s.P.push({ name: i === 0 && !s.spectate ? (o.name || 'You') : names[i], human: i === 0 && !s.spectate, mole: false, hand: [], stickers: [], net: 0, sus: range(n).map(() => 0) });
+    // Headcount Memo: sometimes there is no Mole at all
+    let moles = rand(s) < T.clean ? 0 : n >= 6 && rand(s) < 0.5 ? 2 : 1;
+    if (o.role === 'loyal' && moles >= n - 1) moles = n - 2;
+    let seats = shuffle(s, range(n));
+    if (o.role === 'mole') { moles = Math.max(1, moles); seats = [0].concat(seats.filter(x => x)); }
+    if (o.role === 'loyal') seats = seats.filter(x => x);
+    for (const i of seats.slice(0, moles)) s.P[i].mole = true;
+    s.ceo0 = ri(s, n);
+    startQuarter(s);
+    return s;
+  }
+  function startQuarter(s) {
+    s.q++; s.pass = 0; s.res = null; s.pulled = null; s.phase = 'desk';
+    s.ceo = (s.ceo0 + s.q - 1) % s.n;
+    s.ring = shuffle(s, range(s.n));
+    const deck = [0, 1, 2].map(suit => suitCards(s, suit, 2 * s.n));
+    s.F = range(s.n).map(j => {
+      const cards = deck.map(d => d[j]);
+      return { j, dept: DEPTS[j], cards, draft: cards.slice(), route: range(T.passes).map(k => holder(s, j, k)), log: [] };
+    });
+    for (const i of range(s.n)) s.P[i].hand = deck.map(d => d[s.n + i]);
+  }
+  // folders move one seat round the ring each pass
+  const holder = (s, j, k) => s.ring[(j + k) % s.n];
+  const folderAt = (s, seat) => s.F[((s.ring.indexOf(seat) - s.pass) % s.n + s.n) % s.n];
+
+  // ---------- a pass: everyone swaps one word at once ----------
+  function doPass(s, humanSlot) {
+    const picks = range(s.n).map(i => (s.P[i].human ? humanSlot : B.pick(s, i, folderAt(s, i), () => rand(s))));
+    for (const i of range(s.n)) {
+      const f = folderAt(s, i), p = s.P[i], slot = picks[i], before = K.ev(f.cards), out = f.cards[slot];
+      f.cards[slot] = p.hand[slot]; p.hand[slot] = out;
+      const d = K.ev(f.cards) - before;
+      f.log.push({ seat: i, slot, out, in: f.cards[slot], d });
+      p.net += d;
+    }
+    s.pass++;
+    if (s.pass === T.passes) closeBooks(s);
+  }
+  function closeBooks(s) {
+    s.res = s.F.map(f => {
+      const luck = f.cards.map(c => (c.v === 'V' ? (rand(s) < 0.5 ? 2 : -2) : 0));
+      const res = { j: f.j, dept: f.dept, cards: f.cards, draft: f.draft, route: f.route, log: f.log, evDraft: K.ev(f.draft), evFinal: K.ev(f.cards),
+        value: K.score(f.cards, luck), gamble: f.cards.some(c => c.v === 'V'), pulled: false, note: null };
+      res.note = B.note(s, res, () => rand(s));
+      return res;
+    });
+    s.qprofit = s.res.reduce((a, r) => a + r.value, 0);
+    s.profit += s.qprofit;
+    s.phase = 'reveal';
+  }
+  function doPull(s, j) {
+    const res = s.res[j];
+    res.pulled = true; s.pulled = j;
+    for (const l of res.log) s.P[l.seat].stickers.push(K.sticker(l.d));
+    s.phase = 'pulled';
+  }
+  function closeQuarter(s) {
+    B.learn(s);
+    s.hist.push({ q: s.q, ceo: s.ceo, profit: s.qprofit, res: s.res });
+    if (s.q === s.quarters) s.phase = 'vote'; else startQuarter(s);
+  }
+  // year end: name the Mole, or nobody
+  function doVote(s, humanVote) {
+    const votes = range(s.n).map(i => (s.P[i].human ? humanVote : B.vote(s, i, () => rand(s))));
+    const tally = range(s.n).map(i => votes.filter(v => v === i).length);
+    const top = Math.max(...tally), named = top >= Math.floor(s.n / 2) && tally.filter(x => x === top).length === 1 ? tally.indexOf(top) : -1;
+    const moles = range(s.n).filter(i => s.P[i].mole), before = s.profit;
+    let swing = 0;
+    if (named >= 0) swing = s.P[named].mole ? T.claw : -T.wrong;
+    s.profit += swing;
+    const made = s.profit >= s.target;
+    // best record on the winning side: Moles are paid for damage
+    const side = range(s.n).filter(i => (made ? !s.P[i].mole : moles.length ? s.P[i].mole : true));
+    const star = side.reduce((a, b) => ((made || !moles.length ? s.P[b].net > s.P[a].net : s.P[b].net < s.P[a].net) ? b : a));
+    s.end = { votes, tally, named, right: named >= 0 && s.P[named].mole, swing, before, made, moles, star, winners: made ? 'loyal' : moles.length ? 'moles' : 'nobody' };
+    s.phase = 'end';
+  }
+
+  // ---------- the one door ----------
+  function needsHuman(s) {
+    if (s.spectate || s.phase === 'end') return false;
+    return s.phase === 'desk' || s.phase === 'vote' || (s.phase === 'pull' && s.P[s.ceo].human);
+  }
+  function apply(state, seat, a) {
+    const s = JSON.parse(JSON.stringify(state)), E = [];
+    s.T = T;
+    const human = s.P[seat] && s.P[seat].human;
+    if (s.phase === 'end') return { error: 'The year is over.' };
+    if (a.type === 'swap') {
+      if (s.phase !== 'desk' || !human) return { error: 'Nothing to swap.' };
+      if (![0, 1, 2].includes(a.slot)) return { error: 'Pick a word.' };
+      doPass(s, a.slot);
+    } else if (a.type === 'pull') {
+      if (s.phase !== 'pull' || seat !== s.ceo || !human) return { error: 'Only the CEO pulls a file.' };
+      if (!s.res[a.folder]) return { error: 'No such file.' };
+      doPull(s, a.folder);
+    } else if (a.type === 'vote') {
+      if (s.phase !== 'vote' || !human) return { error: 'Not yet.' };
+      if (a.who !== -1 && (!s.P[a.who] || a.who === seat)) return { error: 'Name someone else, or nobody.' };
+      doVote(s, a.who);
+    } else if (a.type === 'advance') {
+      if (needsHuman(s)) return { error: 'Waiting on you.' };
+      if (s.phase === 'desk') doPass(s, null);
+      else if (s.phase === 'reveal') s.phase = 'pull';
+      else if (s.phase === 'pull') doPull(s, B.pull(s, s.ceo, () => rand(s)));
+      else if (s.phase === 'pulled') closeQuarter(s);
+      else if (s.phase === 'vote') doVote(s, null);
+    } else return { error: 'Unknown action.' };
+    E.push({ kind: s.phase });
+    return { state: s, events: E };
+  }
+  // what a seat may see of a finished folder: each handler's delta, or null
+  const trail = (res, seat) => B.knows(res, seat).map((k, i) => ({ seat: res.route[i], d: k.sure ? res.log[i].d : null }));
+
+  return { T, newGame, apply, needsHuman, folderAt, trail, options: B.options, ev: K.ev, score: K.score, sentence: K.sentence, COS: K.COS };
+})();
+</script>
+<script>
+(() => {
+// Paper Trail UI: state, the engine door, the bot clock. Screens live in the files after this one.
+const app = document.getElementById('app');
+const Q = new URLSearchParams(location.search);
+const SPEED = Q.has('fast') ? 0.3 : 1;
+const ui = { screen: 'title', s: null, seats: +Q.get('seats') || 5, co: PT.COS[Math.floor(Math.random() * PT.COS.length)], sel: null, shown: 0, wipe: null, pick: null, fresh: '' };
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+const me = () => ui.s.P[0];
+const nm = i => ui.s.P[i].name;
+
+function start() {
+  const seed = Q.has('seed') ? +Q.get('seed') : Math.floor(Math.random() * 2 ** 31);
+  ui.s = PT.newGame({ players: ui.seats, seed, co: ui.co, role: Q.has('mole') ? 'mole' : Q.has('loyal') ? 'loyal' : null });
+  ui.sel = null; ui.shown = 0; ui.pick = null;
+  ui.screen = 'memo';
+  applyBrand(); render();
+}
+function act(a) {
+  const before = ui.s, r = PT.apply(ui.s, 0, a);
+  if (r.error) return false;
+  ui.s = r.state; ui.sel = null;
+  after(before);
+  return true;
+}
+// what just changed decides the animation and the next timer
+function after(before) {
+  const s = ui.s;
+  ui.fresh = s.phase !== before.phase ? s.phase : s.pass !== before.pass ? 'pass' : '';
+  if (s.phase === 'end') ui.screen = 'end';
+  else if (s.phase === 'vote') ui.screen = 'vote';
+  else if (s.phase === 'reveal' && before.phase === 'desk') { ui.shown = 0; tick(900); }
+  else if (s.phase === 'desk' && s.q !== before.q) wipe();
+  render();
+  if (s.phase === 'pull' && !PT.needsHuman(s)) later(() => act({ type: 'advance' }), 1500);
+}
+let timer = null;
+const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms * SPEED); };
+// policies are read out one at a time
+function tick(ms) {
+  later(() => {
+    ui.shown++; ui.fresh = 'pol'; render();
+    if (ui.shown < ui.s.n) tick(1700); else later(() => act({ type: 'advance' }), 1300);
+  }, ms);
+}
+function skipReveal() {
+  if (ui.s.phase !== 'reveal') return;
+  ui.shown = ui.s.n; clearTimeout(timer); act({ type: 'advance' });
+}
+// stripes sweep the desk between quarters
+function wipe() {
+  ui.wipe = ui.s.q;
+  setTimeout(() => { ui.wipe = null; ui.fresh = 'pass'; render(); }, 1500 * SPEED);
+}
+
+function render() {
+  document.body.dataset.screen = ui.screen;
+  app.innerHTML = ui.screen === 'title' ? vTitle() : ui.screen === 'memo' ? vMemo() : ui.screen === 'vote' ? vVote() : ui.screen === 'end' ? vEnd() : vGame();
+  const n = app.querySelector('.pol.new, .pol.lift');
+  if (n) n.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-do]');
+  if (!b || b.disabled) return;
+  const d = b.dataset, v = d.v == null ? null : +d.v;
+  if (d.do === 'seats') { ui.seats = v; render(); }
+  else if (d.do === 'start') start();
+  else if (d.do === 'clockin') { ui.screen = 'game'; ui.fresh = 'pass'; wipe(); render(); }
+  else if (d.do === 'sel') { ui.sel = ui.sel === v ? null : v; ui.fresh = ''; render(); }
+  else if (d.do === 'pass' && ui.sel != null) act({ type: 'swap', slot: ui.sel });
+  else if (d.do === 'skip') skipReveal();
+  else if (d.do === 'pull') act({ type: 'pull', folder: v });
+  else if (d.do === 'next') act({ type: 'advance' });
+  else if (d.do === 'name') { ui.pick = ui.pick === v ? null : v; render(); }
+  else if (d.do === 'vote' && ui.pick != null) act({ type: 'vote', who: ui.pick });
+  else if (d.do === 'again') { ui.co = PT.COS[Math.floor(Math.random() * PT.COS.length)]; ui.screen = 'title'; ui.s = null; applyBrand(); render(); }
+});
+// Companies: name, colour and logo mark. Brand colours stay off the suit hues and profit red/green.
+const BRANDS = {
+  op: { name: 'Only Profit', suffix: 'Inc.', color: '#D9261C', lo: '#8E160F', mark: '<path class="s" d="M5 39 17 26l8 8L39 16" style="stroke-width:5"/><path d="M30 11h14v14z"/>' },
+  granny: { name: 'Family Granny Dating', suffix: 'Pty Ltd', color: '#C9577A', lo: '#82304B', mark: '<circle class="s" cx="13" cy="27" r="8"/><circle class="s" cx="35" cy="27" r="8"/><path class="s" d="M21 26c2-3 4-3 6 0M5 25 2 18M43 25l3-7"/>' },
+  clown: { name: 'Ultra Clown Childcare', suffix: '& Co.', color: '#E8641E', lo: '#9A3C0B', mark: '<circle cx="9" cy="22" r="6"/><circle cx="39" cy="22" r="6"/><path fill-rule="evenodd" d="M11 25a13 13 0 1 0 26 0a13 13 0 1 0-26 0zM21 26a3 3 0 1 0 6 0a3 3 0 1 0-6 0z"/><path d="M18 13 24 1l6 12z"/>' },
+  widow: { name: 'Eternal Widow', suffix: 'Holdings', color: '#5E1A2B', lo: '#330B16', mark: '<path fill-rule="evenodd" d="M24 3c7 0 10 6 10 12v14H14V15c0-6 3-12 10-12zM20 15a4 4 0 1 0 8 0a4 4 0 1 0-8 0z"/><path d="M8 45v-9a10 10 0 0 1 10-10h12a10 10 0 0 1 10 10v9z"/>' },
+  kidney: { name: 'Executive Kidney Destruction', suffix: 'Group', color: '#13807A', lo: '#08504C', mark: '<path d="M27 5c9 0 15 8 15 19s-6 19-15 19c-8 0-11-4-11-8 0-5 5-6 5-11s-5-6-5-11c0-4 3-8 11-8z"/><path d="M14 20c-4 1-8 4-8 9" class="s" style="stroke-width:3"/>' },
+  stepdad: { name: 'Compassionate Stepdad Childcare', suffix: 'Ltd', color: '#7A5232', lo: '#4A2F19', mark: '<circle cx="15" cy="10" r="5.5"/><path d="M6 38V26a9 9 0 0 1 18 0v12z"/><path d="M26 45v-8h7v-8h7v-8h6v24z"/>' },
+};
+const brand = () => BRANDS[ui.s ? ui.s.co : ui.co] || BRANDS.op;
+const markSVG = () => `<svg class="mk" viewBox="0 0 48 48" aria-hidden="true">${brand().mark}</svg>`;
+function applyBrand() {
+  const b = brand(), r = document.documentElement;
+  r.style.setProperty('--brand', b.color); r.style.setProperty('--brand-lo', b.lo);
+}
+// Shared pieces: cards, the policy sentence, name badges, delta chips.
+const SUIT = ['a', 't', 'm'];
+const MARK = { 2: '++', 1: '+', 0: '·', '-1': '−', '-2': '−−' };
+const FXTAG = { null: 'cancels it', x2: 'doubles it', shield: 'no losses', flip: 'flips it' };
+const tone = v => (v === 'V' ? 'q' : v > 0 ? 'up' : v < 0 ? 'dn' : 'nil');
+// a card is laid out once; long words squeeze
+function card(c, o = {}) {
+  const len = Math.max(...c.w.split(' ').map(w => w.length));
+  const tag = o.do ? 'button' : 'div';
+  return `<${tag} class="card s-${SUIT[c.s]} ${c.fx ? 'fx' : ''} ${o.cls || ''}" style="--len:${len}" ${o.do ? `data-do="${o.do}" data-v="${o.v}"` : ''}>
+    <span class="w">${esc(c.w)}</span>
+    ${c.fx ? `<span class="tape">${FXTAG[c.fx]}</span>` : ''}
+    <span class="v ${tone(c.v)}">${c.v === 'V' ? '?' : MARK[c.v]}</span></${tag}>`;
+}
+// the policy as one sentence, highlighted by suit
+const line = cs => cs.map(c => `<span class="hl h-${SUIT[c.s]}">${esc(c.w)}</span>`).join(' ');
+const total = (v, cls = '') => `<b class="tot ${v > 0 ? 'up' : v < 0 ? 'dn' : 'nil'} ${cls}">${fmt(v)}</b>`;
+function badge(i, o = {}) {
+  const s = ui.s, p = s.P[i];
+  const st = p.stickers.slice(-3).map((t, k) => `<i class="stk ${t === 'PLEASE EXPLAIN' ? 'bad' : ''}" style="--r:${(k * 37 + i * 13) % 9 - 4}deg">${t}</i>`).join('');
+  const tag = o.do ? 'button' : 'div';
+  return `<${tag} class="badge ${i === 0 ? 'me' : ''} ${o.cls || ''}" ${o.do ? `data-do="${o.do}" data-v="${i}"` : ''}>
+    ${s.ceo === i && !o.plain ? '<i class="ceo">CEO</i>' : ''}<span class="hello">HELLO</span><b>${esc(p.name)}</b>${o.extra || ''}<span class="stks">${st}</span></${tag}>`;
+}
+// one handler on a finished policy: their change, or a black bar
+function chip(t) {
+  const who = `<span class="who">${esc(nm(t.seat))}</span>`;
+  return t.d == null ? `<span class="chip ink">${who}<i class="bar"></i></span>` : `<span class="chip ${t.d > 0 ? 'up' : t.d < 0 ? 'dn' : 'nil'}">${who}<b>${fmt(t.d)}</b></span>`;
+}
+// Title card and the induction memo.
+function vTitle() {
+  const b = brand();
+  return `<main class="title">
+    <div class="letterhead">
+      <div class="lh-band">${markSVG()}<span>${esc(b.name)} <em>${esc(b.suffix)}</em></span></div>
+      <p class="pre">An Only Profit game</p>
+      <h1>Paper<br>Trail</h1>
+      <div class="seats">${[4, 5, 6].map(n => `<button class="seat ${ui.seats === n ? 'on' : ''}" data-do="seats" data-v="${n}"><b>${n}</b>desks</button>`).join('')}</div>
+      <button class="key" data-do="start">Clock in</button>
+    </div></main>`;
+}
+function vMemo() {
+  const s = ui.s, mole = me().mole;
+  return `<main class="title">
+    <div class="memo">
+      <div class="memo-h"><b>MEMO</b><span>To: all staff</span><span>Re: this year's target, ${s.target}</span></div>
+      <ol>
+        <li>A folder lands on your desk. Swap one of its words for one of yours. You have to. <em>Your input matters.</em></li>
+        <li>Pass it on. Three desks touch every policy before it goes out.</li>
+        <li>The worse it sounds, the more it pays.</li>
+      </ol>
+      <p class="memo-f">Some of you may be evil, manipulative little Moles, here to sink the company. Maybe it's nobody, and we're just bad at our jobs.</p>
+      <div class="role ${mole ? 'mole' : ''}">${mole ? 'MOLE' : 'LOYAL'}</div>
+      <p class="you">${mole ? 'Make us miss the target. Do not get named.' : 'Hit the target. Work out who is tanking it.'}</p>
+      <button class="key" data-do="clockin">Start Q1</button>
+    </div></main>`;
+}
+// The working desk: masthead, staff, the folder on the blotter, your three words.
+function mast() {
+  const s = ui.s;
+  // during the read-out the ticket counts up policy by policy
+  const hidden = s.phase === 'reveal' ? s.res.slice(ui.shown).reduce((a, r) => a + r.value, 0) : 0;
+  const profit = s.profit - hidden, pct = Math.max(0, Math.min(100, 100 * profit / s.target));
+  return `<header class="mast">
+    <div class="co">${markSVG()}<span>${esc(brand().name)}</span></div>
+    <div class="qtab"><b>Q${s.q}</b><span>of ${s.quarters}</span></div>
+    <div class="ticket ${ui.fresh === 'pol' ? 'bump' : ''}"><span class="label">Profit</span><b class="num">${profit}</b><span class="of num">/ ${s.target}</span><i style="--p:${pct}%"></i></div>
+  </header>
+  <div class="staff">${s.P.map((_, i) => badge(i)).join('')}</div>`;
+}
+function vGame() {
+  const s = ui.s;
+  const body = ui.wipe ? '' : s.phase === 'desk' ? vDesk() : vReveal();
+  const w = ui.wipe ? `<div class="wipe"><div class="wipe-in"><b>Q${ui.wipe}</b><span>${esc(nm(s.ceo))} ${s.ceo === 0 ? 'are' : 'is'} CEO</span></div></div>` : '';
+  return mast() + body + w;
+}
+function vDesk() {
+  const s = ui.s, f = PT.folderAt(s, 0), hand = me().hand, sel = ui.sel;
+  const cards = f.cards.slice(), mine = hand.slice();
+  if (sel != null) { cards[sel] = hand[sel]; mine[sel] = f.cards[sel]; }
+  const was = PT.ev(f.cards), now = PT.ev(cards);
+  const slip = f.route.map((seat, k) => `<span class="${k < s.pass ? 'done' : k === s.pass ? 'now' : ''}">${esc(nm(seat))}</span>`).join('');
+  const covered = k => f.log.filter(l => l.slot === k).length;
+  return `<section class="blotter">
+    <div class="folder ${ui.fresh === 'pass' ? 'in' : ''}">
+      <div class="ftab">${esc(f.dept)}</div>
+      <div class="slip">${slip}</div>
+      <p class="line">${line(cards)} ${sel != null && now !== was ? `<s class="num">${fmt(was)}</s>` : ''}${total(now, 'num')}</p>
+      <div class="slots">${cards.map((c, k) => card(c, { cls: (sel === k ? 'placed ' : '') + (covered(k) ? 'cov' : '') })).join('')}</div>
+    </div>
+    <div class="punch" aria-label="Swap ${s.pass + 1} of ${s.T.passes}">${[0, 1, 2].map(k => `<i class="${k < s.pass ? 'done' : k === s.pass ? 'now' : ''}"></i>`).join('')}<span>Your input matters*</span></div>
+    <div class="hand ${ui.fresh === 'pass' ? 'in' : ''}">${mine.map((c, k) => card(c, { do: 'sel', v: k, cls: sel === k ? 'taken' : sel != null ? 'dim' : '' })).join('')}</div>
+    <button class="tray" data-do="pass" ${sel == null ? 'disabled' : ''}><span>Pass it on</span></button>
+  </section>`;
+}
+// The read-out: each policy as a sentence, its paper trail, the CEO pulling one file.
+function policy(res, k) {
+  const s = ui.s, tr = PT.trail(res, 0), luck = res.value - res.evFinal;
+  const n = res.note, canPull = s.phase === 'pull' && s.ceo === 0;
+  const note = n ? `<div class="sticky">${n.self ? 'That one was me. It was all I had.' : `${esc(nm(n.about))} did that.`}<i>${esc(nm(n.by))}</i></div>` : '';
+  return `<article class="pol ${ui.fresh === 'pol' && k === ui.shown - 1 ? 'new' : ''} ${res.pulled ? 'pulled' : ''} ${ui.fresh === 'pulled' && res.pulled ? 'lift' : ''}">
+    <div class="ptab">${esc(res.dept)}</div>
+    <p class="line">${line(res.cards)}</p>
+    <div class="stamp ${res.value > 0 ? 'up' : res.value < 0 ? 'dn' : 'nil'} num">${fmt(res.value)}</div>
+    <div class="trail"><span class="chip start"><span class="who">Draft</span><b>${fmt(res.evDraft)}</b></span>${tr.map(chip).join('')}${luck ? `<span class="chip luck ${luck > 0 ? 'up' : 'dn'}"><span class="who">Gamble</span><b>${fmt(luck)}</b></span>` : ''}</div>
+    ${note}${res.pulled ? '<div class="pulledtag">File pulled</div>' : ''}
+    ${canPull ? `<button class="pulltab" data-do="pull" data-v="${res.j}">Pull this file</button>` : ''}
+  </article>`;
+}
+function vReveal() {
+  const s = ui.s, shown = s.phase === 'reveal' ? ui.shown : s.n;
+  let foot = '';
+  if (s.phase === 'reveal') foot = `<button class="ghost" data-do="skip">Skip</button>`;
+  else if (s.phase === 'pull') foot = `<p class="plate">${s.ceo === 0 ? 'You are CEO. Pull one file.' : `${esc(nm(s.ceo))} is pulling a file`}</p>`;
+  else if (s.phase === 'pulled') foot = `<button class="key" data-do="next">${s.q === s.quarters ? 'Year end' : `Start Q${s.q + 1}`}</button>`;
+  return `<section class="readout">
+    <div class="qsum ${shown === s.n ? 'on' : ''}"><span class="label">This quarter</span>${total(s.res.slice(0, shown).reduce((a, r) => a + r.value, 0), 'num')}</div>
+    ${s.res.slice(0, shown).map(policy).join('')}
+    <div class="foot">${foot}</div>
+  </section>`;
+}
+// Year end: name the Mole, then the annual report with everything un-redacted.
+function vVote() {
+  const s = ui.s;
+  return mast().replace(/<div class="staff">[\s\S]*$/, '') + `<section class="vote">
+    <h2>Who's the Mole?</h2>
+    <div class="names">${s.P.map((_, i) => (i === 0 ? '' : badge(i, { do: 'name', cls: ui.pick === i ? 'on' : '', plain: true }))).join('')}
+      <button class="badge nobody ${ui.pick === -1 ? 'on' : ''}" data-do="name" data-v="-1"><span class="hello">HELLO</span><b>Nobody</b></button></div>
+    <p class="odds num">Right ${fmt(s.T.claw)} &nbsp; Wrong ${fmt(-s.T.wrong)}</p>
+    <button class="key" data-do="vote" ${ui.pick == null ? 'disabled' : ''}>Sign it</button>
+  </section>`;
+}
+function vEnd() {
+  const s = ui.s, e = s.end, mole = me().mole;
+  const won = e.winners === 'loyal' ? !mole : e.winners === 'moles' ? mole : false;
+  const all = s.hist.flatMap(h => h.res.map(r => ({ r, q: h.q })));
+  const best = all.reduce((a, b) => (b.r.value > a.r.value ? b : a));
+  const hits = all.flatMap(x => x.r.log.map(l => ({ l, q: x.q }))), worst = hits.reduce((a, b) => (b.l.d < a.l.d ? b : a));
+  const who = e.named === 0 ? 'You were' : e.named >= 0 ? esc(nm(e.named)) + ' was' : '';
+  const verdict = e.named < 0 ? 'Nobody was named.' : e.right ? `${who} named. Correctly.` : `${who} named, and did nothing wrong. Unfair dismissal.`;
+  const moral = e.winners === 'nobody' ? 'There was no Mole. We were just bad at our jobs.' : !e.moles.length ? 'There was no Mole.' : '';
+  return `<main class="report">
+    <div class="sheet">
+      <div class="lh-band">${markSVG()}<span>${esc(brand().name)} <em>Annual Report</em></span></div>
+      <div class="verdict ${e.made ? 'up' : 'dn'}">${e.made ? 'Target met' : 'Target missed'}</div>
+      <p class="you">${won ? 'You win.' : e.winners === 'nobody' ? 'Everybody loses.' : 'You lose.'}</p>
+      <div class="sum num"><span>${e.before}</span>${e.swing ? `<span class="${e.swing > 0 ? 'up' : 'dn'}">${fmt(e.swing)}</span>` : ''}<span class="eq">${s.profit}</span><span class="of">/ ${s.target}</span></div>
+      <p class="say">${verdict} ${moral}</p>
+      <div class="roll">${s.P.map((p, i) => `<div class="row ${p.mole ? 'mole' : ''}">${badge(i, { plain: true, extra: p.mole ? '<i class="rolestamp">MOLE</i>' : '' })}
+        <span class="net num ${p.net > 0 ? 'up' : p.net < 0 ? 'dn' : 'nil'}">${fmt(p.net)}</span>${e.star === i ? '<span class="rosette">Employee of the Year</span>' : ''}</div>`).join('')}</div>
+      <div class="exhibit"><span class="label">Policy of the year</span><p class="line">${line(best.r.cards)} ${total(best.r.value, 'num')}</p></div>
+      <div class="exhibit"><span class="label">Worst day's work</span><p class="line"><b>${esc(nm(worst.l.seat))}</b> swapped <span class="hl h-${SUIT[worst.l.out.s]}">${esc(worst.l.out.w)}</span> for <span class="hl h-${SUIT[worst.l.in.s]}">${esc(worst.l.in.w)}</span> ${total(worst.l.d, 'num')}</p></div>
+      <button class="key" data-do="again">Go again</button>
+    </div></main>`;
+}
+// Start on the title card; ?play skips the title.
+applyBrand();
+render();
+if (Q.has('play')) start();
+})();
+</script>
