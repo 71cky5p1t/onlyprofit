@@ -32,6 +32,7 @@ https://profit.licky.com.au serves `dist/` from `main` through a Cloudflare Work
 | `tools/sentences.js` | Lists every Action × Target × Modifier sentence per company with its value (`deal=SEED` for one real deck), to audit that monstrous sentences pay and decent ones cost. |
 | `sim/playtest/`, `sim/*.py` | Historical: scripted playtests on the PR #2 engine, and the original Python sims the bots were ported from. Their rules and targets are out of date. |
 | `src/trail/` | Paper Trail, the back-to-roots demo (`dist/paper-trail.html`): `engine/` (cards, bots, core), `ui/`, `styles/`. Reuses the word content in `src/engine/content.js` and `lex.js`. Tuned by `sim/trail/run.js`. |
+| `src/ntk/` | Need to Know, a pass-the-phone prototype (`dist/need-to-know.html`): `engine/` (content, core), `ui/`, `styles/`. Borrows Paper Trail's desk styles and the location scenes. |
 | `docs/how-to-play/` | The Staff Induction (how-to-play video): voiceover script, build brief, UI findings. |
 | `test/` | Node scripts: `balance.js` plays bot-only games at every table size, and `human-actions.js` drives the human seat through 900 games. |
 
@@ -65,6 +66,7 @@ Logged round by round in `sim/fun/CHANGELOG.md`.
 node test/balance.js
 node test/human-actions.js
 node test/trail.js
+node test/ntk.js
 ```
 
 ## Paper Trail
@@ -78,3 +80,14 @@ The original idea with the layers taken off: a shared profit target, a three-car
 - Year end: name the Mole, or nobody. Right is +5, wrong is −3. Sometimes there is no Mole.
 
 `PT.newGame({ players, seed, co, role, spectate })`, then `PT.apply(state, 0, action)` with `swap`, `pull`, `vote` or `advance`. URL flags: `?play`, `?fast`, `?seats=`, `?seed=`, `?mole`, `?loyal`. Balance: `node sim/trail/run.js 3000`.
+
+## Need to Know
+
+Joel's idea from 29 November: everyone works at the same company, except the Mole, who was never told which one. One phone is handed round the table; needs 3 to 8 people.
+
+- Sealed briefing: each person privately sees the company, or a black bar and the list of ten it could be.
+- Three rounds. Each round you type one line onto the document on your desk (a slide, a budget sheet, a memo, an incident log) and hand it on.
+- The read-out shows every document a line at a time with its author, then all the files together for the argument.
+- Secret ballot. A Mole with the most votes is caught and gets one guess at the company; a right guess still wins. A tie or a wrong name and the Mole gets away.
+
+`NK.newGame({ names, seed, avoid })`, then `NK.apply(state, state.seat, action)` with `seen`, `line`, `next`, `vote` or `guess`. `?names=A,B,C` fills the staff list.

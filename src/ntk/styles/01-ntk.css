@@ -1,0 +1,72 @@
+/* Need to Know. Shares Paper Trail's desk, paper, badges and key; this file adds the handover, the stationery and the read-out. */
+.bar { display: inline-block; width: 7.5em; height: 1.05em; background: var(--ink); border-radius: 2px 5px 3px 6px; transform: rotate(-1deg); vertical-align: -.16em }
+.lh-band .bar { width: 9em; box-shadow: 0 0 0 1px #ffffff1f }
+/* staff list on the title card */
+.staffin { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; margin-top: 44px }
+.nm { min-width: 0; padding: 22px 6px 5px; border: 0; border-radius: 5px; text-align: center; color: var(--ink); font: 700 24px/1 var(--f-hand);
+  background: linear-gradient(var(--brand) 16px, var(--thermal) 16px); box-shadow: 0 2px 4px -1px #0009 }
+.nm:nth-child(odd) { transform: rotate(-1.2deg) } .nm:nth-child(3n) { transform: rotate(1.4deg) }
+.nm::placeholder { color: var(--rule) } .nm:focus { outline: 2px solid var(--ink); outline-offset: 2px }
+.add { border-radius: 5px; border: 2px dashed var(--rule); color: var(--ink-3); font: 400 26px/1 var(--f-seg); min-height: 51px }
+/* the cover between people: a sealed envelope */
+.envelope { position: relative; width: min(100%, 400px); padding: 78px 26px 34px; text-align: center; border-radius: 4px; transform: rotate(-1deg);
+  background: var(--grain) 0 0/160px, linear-gradient(var(--manila), #D9BC7C); box-shadow: inset 0 1px 0 #fff5, 0 2px 3px #0005, 0 30px 40px -22px #000c }
+.envelope::before { content: ''; position: absolute; inset: 0 0 auto; height: 64px; background: linear-gradient(#0000 0, #00000014); clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 4px 4px 0 0 }
+.envelope::after { content: ''; position: absolute; left: 50%; top: 46px; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d8483c, var(--red-lo)); box-shadow: 0 2px 3px #0007, inset 0 0 0 4px #00000022 }
+.envelope .pre { margin-top: 18px } .to { margin-top: 26px; font: 700 13px/1 var(--f-type); letter-spacing: .14em; text-transform: uppercase; color: #5b4720 }
+.badge.big { width: 230px; margin: 14px auto 6px; transform: rotate(2deg); padding-bottom: 14px } .badge.big .hello { font-size: 12px; padding: 8px 0 6px } .badge.big > b { font-size: 54px; padding-top: 8px }
+/* briefing */
+.brief .memo-h b { font-size: 25px; line-height: 1.05; letter-spacing: -.01em } .brief .memo-h .bar { width: 8.5em }
+.ten { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; margin-top: 16px; font: 12.5px/1.25 var(--f-type); color: var(--ink-2); text-align: left }
+.ten .mine { color: var(--ink); font-weight: 700; background: linear-gradient(transparent 12%, #F2D94Ecc 12% 88%, transparent 88%); margin: 0 -3px; padding: 0 3px }
+.ten.pick { gap: 9px; margin: 24px 2px 0 } .ten.pick button { padding: 11px 8px 9px; background: var(--thermal); border-radius: 3px; text-align: center; color: var(--ink); font: 700 13px/1.2 var(--f-type); box-shadow: 0 3px 5px -2px #000a; transition: transform .18s var(--bounce) }
+.ten.pick button.on { transform: scale(1.05) rotate(-1.5deg); box-shadow: 0 0 0 3px var(--red), 0 10px 12px -6px #000c }
+/* who's holding the phone, and where they work */
+.who { display: flex; align-items: center; gap: 12px; width: min(100%, 520px); margin: 2px auto 14px }
+.who .badge { flex: 0 0 104px; transform: rotate(-2deg) } .who .badge > b { font-size: 22px }
+.cob { flex: 1; min-width: 0; padding: 9px 12px 8px; background: var(--thermal); border-radius: 2px; text-align: left; font: 800 15px/1.15 var(--f-body); color: var(--ink); box-shadow: inset 4px 0 0 var(--ink), 0 3px 5px -2px #000a; transform: rotate(.6deg) }
+.tenwrap { width: min(100%, 520px); margin: -4px auto 14px; padding: 2px 14px 14px; background: var(--thermal); border-radius: 2px; box-shadow: 0 3px 5px -2px #000a }
+/* stationery */
+.doc { position: relative; padding: 16px 16px 18px; border-radius: 2px 6px 3px 3px; color: var(--ink); background: var(--grain) 0 0/160px, linear-gradient(#FDFBF3, #F4EEDC); box-shadow: 0 1px 0 #fff8 inset, 0 14px 18px -12px #000d }
+.dtab { position: absolute; left: 0; bottom: 100%; padding: 4px 16px 2px 12px; background: var(--manila); border-radius: 6px 12px 0 0; font: 700 10.5px/1.3 var(--f-type); letter-spacing: .12em; text-transform: uppercase; color: #5b4720 }
+.doc h2 { font: 800 19px/1.15 var(--f-body); letter-spacing: -.015em; text-wrap: balance }
+.doc ol { list-style: none; margin: 12px 0 0; padding: 0; counter-reset: n; display: grid; gap: 9px }
+.doc li { counter-increment: n; position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding-left: 30px; font: 600 17px/1.3 var(--f-body); min-height: 1.3em }
+.doc li::before { position: absolute; left: 0; top: .1em; color: var(--ink-3); font: 700 11px/1.6 var(--f-type) }
+.doc .t { flex: 1 1 60%; min-width: 0; overflow-wrap: anywhere }
+.doc .amt { color: var(--red); font-weight: 400; white-space: nowrap }
+.by { flex: none; margin-left: auto; padding: 0 7px; font: 700 17px/1.15 var(--f-hand); font-style: normal; color: #2a48a0; transform: rotate(-3deg) }
+.doc li.new { animation: typed .45s cubic-bezier(.2, .9, .3, 1.1) both } .doc li.new .by { animation: thumpby .35s .3s var(--bounce) both }
+#line, #amt { border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: #F2D94E33; color: var(--ink); font: inherit; padding: 4px 4px 2px; min-width: 0 }
+#line { flex: 1 1 60% } #amt { width: 4.6em; text-align: right } label.amt { display: flex; align-items: baseline; gap: 2px }
+#line:focus, #amt:focus { outline: 0; background: #F2D94E66 } #line::placeholder, #amt::placeholder { color: var(--ink-3); font-weight: 400 }
+/* each department's own paperwork */
+.k-slide { background: linear-gradient(#fff, #F7F7F4); border-radius: 3px; padding-top: 0 } .k-slide h2 { margin: 0 -16px; padding: 13px 16px 11px; background: #2B3A55; color: #fff; font-size: 20px; border-radius: 3px 3px 0 0 }
+.k-slide li::before { content: ''; top: .42em; left: 8px; width: 8px; height: 8px; background: #E0A320 }
+.k-sheet { background: linear-gradient(#EFF5EC, #E7EFE3) } .k-sheet ol { gap: 0; border-top: 1px solid #9DB59A } .k-sheet li { padding: 8px 4px 7px 30px; border-bottom: 1px solid #9DB59A; font: 400 16px/1.3 var(--f-seg) }
+.k-sheet li:nth-child(odd) { background: #D9E8D4 } .k-sheet li::before { content: counter(n); top: 8px; left: 8px }
+.k-memo li, .k-memo h2 { font-family: var(--f-type) } .k-memo h2 { padding-bottom: 9px; border-bottom: 2px solid var(--ink) } .k-memo li::before { content: '(' counter(n, lower-alpha) ')'; font-size: 14px }
+.k-log { background: repeating-linear-gradient(#0000 0 30px, #9ab7d455 30px 31px), linear-gradient(#FDFBF3, #F4EEDC) } .k-log li { padding-left: 44px } .k-log li::before { left: 0 }
+.k-log li:nth-child(1)::before { content: 'MON' } .k-log li:nth-child(2)::before { content: 'WED' } .k-log li:nth-child(3)::before { content: 'FRI' }
+.k-register li { padding-left: 46px } .k-register li::before { content: 'R-0' counter(n); color: var(--red) }
+.k-script li { font-style: italic; font-weight: 500 } .k-script li::before { content: '\201C'; font: 900 30px/1 var(--f-body); top: -.02em; color: var(--rule) }
+.k-minutes h2 { font-variant: small-caps; letter-spacing: .02em } .k-minutes li { padding-left: 38px } .k-minutes li::before { content: '4.' counter(n) }
+.k-ad { outline: 2px dashed var(--ink-3); outline-offset: -7px; padding: 22px 22px 24px } .k-ad li, .k-ad h2 { font-family: var(--f-type) } .k-ad li::before { content: '\2713'; font-size: 15px; color: var(--ink) }
+.blotter .doc { margin-bottom: 2px }
+/* read-out */
+.read, .files { flex: 1; width: min(100%, 640px); margin: 0 auto; display: flex; flex-direction: column; padding: 8px 0 96px }
+.tabs { display: flex; justify-content: center; gap: 7px; margin-bottom: 44px }
+.tabs i { width: 26px; height: 9px; border-radius: 3px 3px 0 0; background: var(--manila); opacity: .35 } .tabs .now { opacity: 1; transform: translateY(-3px) } .tabs .done { opacity: .7; background: var(--manila-lo) }
+.doc.big { padding: 22px 20px 26px; min-height: 280px; transform: rotate(-.5deg) } .doc.big h2 { font-size: clamp(22px, 6vw, 30px) } .doc.big.k-slide h2 { margin: 0 -20px; padding: 16px 20px 14px }
+.doc.big ol { gap: 16px; margin-top: 18px } .doc.big li { font-size: clamp(20px, 5.4vw, 26px) } .doc.big .by { font-size: 24px } .doc.big.k-sheet ol { gap: 0 }
+.files { gap: 34px; padding-top: 4px } .files .doc:nth-of-type(odd) { transform: rotate(-.5deg) } .files .doc:nth-of-type(3n) { transform: rotate(.6deg) }
+.cry { margin-bottom: 8px; text-align: center; color: var(--paper); font: 900 clamp(28px, 8vw, 38px)/1 var(--f-body); letter-spacing: -.03em; text-shadow: 0 2px 0 #0005 }
+.foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; place-items: center; padding: 14px 12px max(16px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(#0000, #20120ad9 45%); pointer-events: none }
+.foot .key { margin: 0; pointer-events: auto; min-width: 150px }
+/* reveal */
+.scene { margin: 0 -22px; box-shadow: inset 0 -3px 0 #0003 } .sheet .say { margin-top: 12px }
+.row .tally { font: 700 30px/1 var(--f-hand); letter-spacing: .12em; text-align: left; color: var(--ink) } .report .row { grid-template-columns: 104px 1fr }
+.ghost.dark { display: block; margin: 14px auto 0; color: var(--ink-2) }
+.vote .ten.pick + .key, .vote .names + .key { margin-top: 30px }
+@keyframes typed { from { opacity: 0; transform: translateY(12px) } }
+@keyframes thumpby { from { opacity: 0; transform: rotate(-12deg) scale(2) } }
