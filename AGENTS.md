@@ -11,3 +11,4 @@
 - Style: two-space indent, single quotes, terse comments, matching the existing code.
 - Location scenes live in `src/scenes/` (kit, times, props by family, backdrops, locations, renderer, mount). `OPS.render(id, { time, seed })` is pure and returns one SVG; tint and lights are computed per hour, idle loops are CSS. Run `node test/scenes.js` after scene changes; `./build.sh` writes the gallery to `dist/scenes.html`.
 - Paper Trail (`src/trail/`) is the back-to-roots demo with its own engine, bots, UI and styles, sharing only the word content. Run `node test/trail.js` after changes and `node sim/trail/run.js` after any tuning change (company should win about 55%).
+- Need to Know (`src/ntk/`) is the pass-the-phone prototype where the Mole does not know the company. Typed lines only, no bots. Run `node test/ntk.js` after engine changes. Never show the company's name, colour or scene on a screen the Mole could see before the end.
